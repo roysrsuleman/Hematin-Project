@@ -72,6 +72,10 @@ a {
     outline-offset: 2px;
 }
 
+[id] {
+    scroll-margin-top: 96px;
+}
+
 .container {
     width: 100%;
     max-width: 1120px;
@@ -959,37 +963,111 @@ input[type="number"]::-webkit-inner-spin-button {
 
 .card__head--history {
     align-items: center;
-    margin-bottom: 18px;
+    margin-bottom: 22px;
 }
 
 .history-day {
-    padding: 18px 0;
-    border-top: 1px solid var(--line-soft);
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 1px 2px rgba(23, 33, 27, 0.03);
 }
 
-.history-day:first-of-type {
-    border-top: 0;
-    padding-top: 4px;
+.history-day + .history-day {
+    margin-top: 16px;
 }
 
 .history-day__head {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    color: var(--ink-2);
-    font-size: 13px;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 20px;
+    background: #fafbf7;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.history-day__date {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #fff;
+    line-height: 1.05;
+    text-align: center;
+}
+
+.history-day__date strong {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.history-day__date small {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.history-day__meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.history-day__weekday {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 14.5px;
     font-weight: 700;
 }
 
-.history-day__head span:last-child {
+.history-day__tag {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.history-day__count {
     color: var(--muted);
-    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.history-day__total {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.history-day__total span {
+    color: var(--muted);
+    font-size: 11.5px;
     font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.history-day__total strong {
+    font-size: 15.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
 }
 
 .expense-list {
-    margin-top: 8px;
+    padding: 4px 0;
 }
 
 .expense {
@@ -997,25 +1075,47 @@ input[type="number"]::-webkit-inner-spin-button {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 14px;
-    margin-inline: -10px;
-    padding: 9px 10px;
-    border-radius: 12px;
+    padding: 12px 20px;
     transition: background 0.15s ease;
 }
 
+.expense + .expense {
+    border-top: 1px solid var(--line-soft);
+}
+
 .expense:hover {
-    background: #f8faf4;
+    background: #fbfcf8;
 }
 
 .expense__icon {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    background: #f4f6ef;
-    border: 1px solid #eef0e7;
+    width: 42px;
+    height: 42px;
+    background: #f2f4ee;
+    border: 1px solid #e9ece2;
     border-radius: 12px;
-    font-size: 18px;
+    font-size: 19px;
+}
+
+.expense[data-category="makan"] .expense__icon {
+    background: #e9f4ee;
+    border-color: #d5ead9;
+}
+
+.expense[data-category="jajan"] .expense__icon {
+    background: #fdf0f4;
+    border-color: #f6dbe4;
+}
+
+.expense[data-category="bensin"] .expense__icon {
+    background: #fcf2e2;
+    border-color: #f3e3c6;
+}
+
+.expense[data-category="fotokopi"] .expense__icon {
+    background: #eaf0fb;
+    border-color: #d9e3f6;
 }
 
 .expense__title {
@@ -1029,12 +1129,13 @@ input[type="number"]::-webkit-inner-spin-button {
 .expense__meta {
     margin-top: 2px;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 12.5px;
 }
 
 .expense__amount {
-    font-size: 15px;
+    font-size: 15.5px;
     font-weight: 700;
+    letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -1042,14 +1143,15 @@ input[type="number"]::-webkit-inner-spin-button {
 .icon-btn {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 9px;
-    color: #8d9c90;
+    border-radius: 10px;
+    color: #93a094;
     cursor: pointer;
+    opacity: 0.75;
     transition: all 0.15s ease;
 }
 
@@ -1058,9 +1160,16 @@ input[type="number"]::-webkit-inner-spin-button {
     height: 16px;
 }
 
-.icon-btn:hover {
+.icon-btn:hover,
+.icon-btn:focus-visible {
     background: var(--red-soft);
+    border-color: #f6d6d3;
     color: var(--red);
+    opacity: 1;
+}
+
+.expense:hover .icon-btn {
+    opacity: 1;
 }
 
 .empty {
@@ -1372,21 +1481,70 @@ input[type="number"]::-webkit-inner-spin-button {
         gap: 10px;
     }
 
+    .history-day__head {
+        gap: 12px;
+        padding: 13px 16px;
+    }
+
+    .history-day__date {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+    }
+
+    .history-day__date strong {
+        font-size: 16px;
+    }
+
+    .history-day__weekday {
+        font-size: 13.5px;
+    }
+
+    .history-day__total span {
+        display: none;
+    }
+
+    .history-day__total strong {
+        font-size: 14.5px;
+    }
+
     .form-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
     }
 
     .expense {
-        gap: 11px;
-        margin-inline: -6px;
-        padding: 8px 6px;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "icon info action"
+            "icon price action";
+        align-items: start;
+        gap: 2px 11px;
+        padding: 12px 16px;
     }
 
     .expense__icon {
-        width: 36px;
-        height: 36px;
-        font-size: 16px;
+        grid-area: icon;
+        align-self: center;
+        width: 38px;
+        height: 38px;
+        font-size: 17px;
+    }
+
+    .expense__info {
+        grid-area: info;
+    }
+
+    .expense__amount {
+        grid-area: price;
+        margin-top: 2px;
+        color: var(--ink-2);
+        font-size: 13.5px;
+    }
+
+    .expense form {
+        grid-area: action;
+        align-self: center;
     }
 
     .expense__title {

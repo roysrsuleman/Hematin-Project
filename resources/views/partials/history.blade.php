@@ -15,15 +15,35 @@
     </div>
 
     @forelse ($expenses->groupBy(fn ($expense) => $expense->spent_on->toDateString()) as $date => $items)
+        @php $day = $items->first()->spent_on; @endphp
         <div class="history-day">
             <div class="history-day__head">
-                <span>{{ $items->first()->spent_on->translatedFormat('l, j M Y') }}</span>
-                <span>@rupiah($items->sum('amount'))</span>
+                <span class="history-day__date" aria-hidden="true">
+                    <strong>{{ $day->format('j') }}</strong>
+                    <small>{{ $day->translatedFormat('M') }}</small>
+                </span>
+
+                <div class="history-day__meta">
+                    <p class="history-day__weekday">
+                        {{ $day->translatedFormat('l') }}
+                        @if ($day->isToday())
+                            <span class="history-day__tag">Hari ini</span>
+                        @elseif ($day->isYesterday())
+                            <span class="history-day__tag">Kemarin</span>
+                        @endif
+                    </p>
+                    <p class="history-day__count">{{ $items->count() }} catatan</p>
+                </div>
+
+                <div class="history-day__total">
+                    <span>Total</span>
+                    <strong>@rupiah($items->sum('amount'))</strong>
+                </div>
             </div>
 
             <ul class="expense-list">
                 @foreach ($items as $expense)
-                    <li class="expense" data-expense-row>
+                    <li class="expense" data-expense-row data-category="{{ $expense->category }}">
                         <span class="expense__icon" aria-hidden="true">{{ $expense->categoryIcon() }}</span>
                         <div class="expense__info">
                             <p class="expense__title">{{ $expense->note ?: $expense->categoryLabel() }}</p>
