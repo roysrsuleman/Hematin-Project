@@ -737,6 +737,16 @@ input[type="number"]::-webkit-inner-spin-button {
     font-size: 12px;
 }
 
+.field input[aria-invalid="true"] {
+    border-color: #e3a29c;
+    background: #fdf7f6;
+}
+
+.field input[aria-invalid="true"]:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(178, 58, 50, 0.12);
+}
+
 .input-rupiah {
     display: flex;
     align-items: center;

@@ -94,6 +94,120 @@
         next.classList.add('is-updated');
     };
 
+    /* ---------- Status tombol & error isian ---------- */
+
+    const setLoading = (form, loading) => {
+        const button = form.querySelector('[data-submit-button]');
+        if (!button) return;
+
+        const label = button.querySelector('[data-submit-label]');
+
+        if (loading) {
+            if (label) {
+                button.dataset.originalLabel = label.textContent;
+                label.textContent = button.dataset.loadingText || 'Menyimpan…';
+            }
+            button.disabled = true;
+        } else {
+            if (label && button.dataset.originalLabel) {
+                label.textContent = button.dataset.originalLabel;
+            }
+            button.disabled = false;
+        }
+    };
+
+    const clearFieldErrors = (form) => {
+        form.querySelectorAll('[data-js-error]').forEach((element) => element.remove());
+        form.querySelectorAll('[aria-invalid="true"]').forEach((element) => {
+            element.removeAttribute('aria-invalid');
+        });
+    };
+
+    const showFieldErrors = (form, errors) => {
+        Object.entries(errors || {}).forEach(([field, messages]) => {
+            const input = form.querySelector(`[name="${field}"]`);
+            const container = input?.closest('.field');
+            if (!input || !container) return;
+
+            input.setAttribute('aria-invalid', 'true');
+
+            const error = document.createElement('p');
+            error.className = 'field__error';
+            error.dataset.jsError = field;
+            error.textContent = messages[0];
+            container.append(error);
+        });
+    };
+
+    const updateAllowances = (allowances) => {
+        Object.entries(allowances || {}).forEach(([key, value]) => {
+            const target = document.querySelector(`[data-allowance="${key}"]`);
+            if (target) target.textContent = value;
+        });
+    };
+
+    const resetExpenseForm = (form) => {
+        form.reset();
+
+        const amount = form.querySelector('[name="amount"]');
+        const note = form.querySelector('[name="note"]');
+
+        if (amount) {
+            amount.value = '';
+            amount.focus();
+        }
+        if (note) note.value = '';
+    };
+
+    /* ---------- Simpan tanpa reload ---------- */
+
+    document.addEventListener('submit', async (event) => {
+        const form = event.target.closest('[data-ajax-form]');
+        if (!form) return;
+
+        event.preventDefault();
+        clearFieldErrors(form);
+        setLoading(form, true);
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+                body: new FormData(form),
+            });
+
+            const data = await response.json().catch(() => null);
+
+            if (response.status === 422) {
+                showFieldErrors(form, data?.errors);
+                showToast('Periksa lagi isianmu.', 'error');
+                form.querySelector('[aria-invalid="true"]')?.focus();
+                return;
+            }
+
+            if (!response.ok || !data) {
+                throw new Error(`Permintaan gagal (${response.status})`);
+            }
+
+            refreshSummary(data.summary);
+
+            if (data.history) refreshHistory(data.history);
+            if (data.allowances) updateAllowances(data.allowances);
+            if (form.dataset.ajaxForm === 'expense') resetExpenseForm(form);
+
+            showToast(data.message);
+        } catch (error) {
+            showToast('Gagal menyimpan. Coba lagi.', 'error');
+        } finally {
+            setLoading(form, false);
+        }
+    });
+
     /* ---------- Hapus tanpa reload ---------- */
 
     const deleteExpense = async (form) => {

@@ -20,11 +20,11 @@
             <p class="hero__panel-title">Jatah aktif</p>
             <div class="hero__stat">
                 <span>Mingguan</span>
-                <strong>@rupiah($setting->weekly_allowance)</strong>
+                <strong data-allowance="weekly">@rupiah($setting->weekly_allowance)</strong>
             </div>
             <div class="hero__stat">
                 <span>Bulanan</span>
-                <strong>@rupiah($setting->monthly_allowance)</strong>
+                <strong data-allowance="monthly">@rupiah($setting->monthly_allowance)</strong>
             </div>
             <a href="#atur-jatah" class="hero__link">Ubah jatah</a>
         </aside>
@@ -64,7 +64,8 @@
                 <span class="pill">± 10 detik</span>
             </div>
 
-            <form method="POST" action="{{ route('expenses.store') }}" novalidate>
+            <form method="POST" action="{{ route('expenses.store') }}" novalidate
+                  data-ajax-form="expense" data-expense-form>
                 @csrf
 
                 <div class="field">
@@ -130,11 +131,11 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn--primary btn--block">
+                <button type="submit" class="btn btn--primary btn--block" data-submit-button data-loading-text="Menyimpan…">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                         <path d="M12 5v14M5 12h14"></path>
                     </svg>
-                    Simpan pengeluaran
+                    <span data-submit-label>Simpan pengeluaran</span>
                 </button>
             </form>
         </section>
@@ -149,7 +150,8 @@
 
             <p class="card__lede">Sesuaikan dengan uang saku yang benar-benar kamu terima.</p>
 
-            <form method="POST" action="{{ route('settings.update') }}" novalidate>
+            <form method="POST" action="{{ route('settings.update') }}" novalidate
+                  data-ajax-form="settings" data-settings-form>
                 @csrf
                 @method('PUT')
 
@@ -179,7 +181,9 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="btn btn--secondary btn--block">Simpan jatah</button>
+                <button type="submit" class="btn btn--secondary btn--block" data-submit-button data-loading-text="Menyimpan…">
+                    <span data-submit-label>Simpan jatah</span>
+                </button>
             </form>
 
             <div class="tip">

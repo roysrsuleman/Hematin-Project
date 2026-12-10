@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 
 class ExpenseController extends Controller
 {
-    public function store(Request $request)
+    public function store(Request $request, SpendingAnalyzer $analyzer)
     {
         $validated = $request->validate([
             'amount' => ['required', 'integer', 'min:500', 'max:100000000'],
@@ -30,9 +30,15 @@ class ExpenseController extends Controller
 
         Expense::create($validated);
 
+        $message = 'Pengeluaran berhasil dicatat.';
+
+        if ($request->wantsJson()) {
+            return response()->json($this->dashboardPayload($analyzer, $message));
+        }
+
         return redirect()
             ->to(route('dashboard').'#riwayat')
-            ->with('status', 'Pengeluaran berhasil dicatat.');
+            ->with('status', $message);
     }
 
     public function destroy(Request $request, Expense $expense, SpendingAnalyzer $analyzer)
@@ -45,7 +51,17 @@ class ExpenseController extends Controller
             return back()->with('status', $message);
         }
 
-        return response()->json([
+        return response()->json($this->dashboardPayload($analyzer, $message));
+    }
+
+    /**
+     * Potongan halaman yang perlu diperbarui setelah data pengeluaran berubah.
+     *
+     * @return array{message: string, summary: string, history: string}
+     */
+    private function dashboardPayload(SpendingAnalyzer $analyzer, string $message): array
+    {
+        return [
             'message' => $message,
             'summary' => view('partials.summary-grid', [
                 'summaries' => $analyzer->summaries(null, Setting::current()),
@@ -54,6 +70,6 @@ class ExpenseController extends Controller
                 'expenses' => Expense::recent(),
                 'expenseCount' => Expense::query()->count(),
             ])->render(),
-        ]);
+        ];
     }
 }

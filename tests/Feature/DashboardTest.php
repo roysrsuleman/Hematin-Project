@@ -80,6 +80,51 @@ class DashboardTest extends TestCase
         $this->assertDatabaseMissing('expenses', ['id' => $expense->id]);
     }
 
+    public function test_store_returns_json_payload_for_ajax(): void
+    {
+        $response = $this->postJson('/expenses', [
+            'amount' => 18000,
+            'category' => 'makan',
+            'spent_on' => now()->toDateString(),
+            'note' => 'Ayam geprek',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('message', 'Pengeluaran berhasil dicatat.');
+        $response->assertJsonStructure(['message', 'summary', 'history']);
+        $this->assertStringContainsString('Ayam geprek', $response->json('history'));
+        $this->assertStringContainsString('Minggu ini', $response->json('summary'));
+        $this->assertDatabaseHas('expenses', ['note' => 'Ayam geprek', 'amount' => 18000]);
+    }
+
+    public function test_ajax_store_returns_validation_errors(): void
+    {
+        $response = $this->postJson('/expenses', [
+            'amount' => 100,
+            'category' => 'tidak-ada',
+            'spent_on' => now()->addDay()->toDateString(),
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['amount', 'category', 'spent_on']);
+        $this->assertDatabaseCount('expenses', 0);
+    }
+
+    public function test_settings_update_returns_json_payload_for_ajax(): void
+    {
+        $response = $this->putJson('/settings', [
+            'weekly_allowance' => 400000,
+            'monthly_allowance' => 1600000,
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('message', 'Jatah uang saku berhasil diperbarui.');
+        $response->assertJsonPath('allowances.weekly', 'Rp400.000');
+        $response->assertJsonPath('allowances.monthly', 'Rp1.600.000');
+        $this->assertStringContainsString('Rp400.000', $response->json('summary'));
+        $this->assertDatabaseHas('settings', ['weekly_allowance' => 400000]);
+    }
+
     public function test_delete_returns_json_payload_for_ajax(): void
     {
         $expense = Expense::create([
