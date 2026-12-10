@@ -79,4 +79,26 @@ class DashboardTest extends TestCase
         $this->delete('/expenses/'.$expense->id)->assertRedirect();
         $this->assertDatabaseMissing('expenses', ['id' => $expense->id]);
     }
+
+    public function test_delete_returns_json_payload_for_ajax(): void
+    {
+        $expense = Expense::create([
+            'spent_on' => now()->toDateString(),
+            'category' => 'jajan',
+            'note' => 'Es kopi',
+            'amount' => 12000,
+        ]);
+
+        $response = $this->deleteJson('/expenses/'.$expense->id);
+
+        $response->assertOk();
+        $response->assertJsonPath('message', 'Pengeluaran berhasil dihapus.');
+        $response->assertJsonStructure(['message', 'summary', 'history']);
+        $this->assertStringContainsString('Minggu ini', $response->json('summary'));
+        $this->assertStringContainsString('Bulan ini', $response->json('summary'));
+        $this->assertStringContainsString('Riwayat pengeluaran', $response->json('history'));
+        $this->assertStringContainsString('0 transaksi', $response->json('history'));
+        $this->assertStringContainsString('Belum ada pengeluaran', $response->json('history'));
+        $this->assertDatabaseCount('expenses', 0);
+    }
 }

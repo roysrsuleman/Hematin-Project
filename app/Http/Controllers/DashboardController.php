@@ -22,11 +22,7 @@ class DashboardController extends Controller
             'summaries' => $analyzer->summaries($today, $setting),
             'setting' => $setting,
             'categories' => Category::all(),
-            'expenses' => Expense::query()
-                ->orderByDesc('spent_on')
-                ->orderByDesc('id')
-                ->limit(40)
-                ->get(),
+            'expenses' => Expense::recent(),
             'expenseCount' => Expense::query()->count(),
             'today' => $today,
         ]);

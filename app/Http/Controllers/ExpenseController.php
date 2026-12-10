@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Expense;
+use App\Models\Setting;
+use App\Services\SpendingAnalyzer;
 use App\Support\Category;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,10 +35,25 @@ class ExpenseController extends Controller
             ->with('status', 'Pengeluaran berhasil dicatat.');
     }
 
-    public function destroy(Expense $expense)
+    public function destroy(Request $request, Expense $expense, SpendingAnalyzer $analyzer)
     {
         $expense->delete();
 
-        return back()->with('status', 'Pengeluaran berhasil dihapus.');
+        $message = 'Pengeluaran berhasil dihapus.';
+
+        if (! $request->wantsJson()) {
+            return back()->with('status', $message);
+        }
+
+        return response()->json([
+            'message' => $message,
+            'summary' => view('partials.summary-grid', [
+                'summaries' => $analyzer->summaries(null, Setting::current()),
+            ])->render(),
+            'history' => view('partials.history', [
+                'expenses' => Expense::recent(),
+                'expenseCount' => Expense::query()->count(),
+            ])->render(),
+        ]);
     }
 }

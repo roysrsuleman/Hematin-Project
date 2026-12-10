@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'HEMATIN — Catat pengeluaran kos, tahu kapan uang habis')</title>
     <meta name="description" content="Catat pengeluaran harian anak kos dan lihat perkiraan kapan uang saku mingguan maupun bulanan habis.">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +41,7 @@
 
     <main class="container page" id="konten">
         @if (session('status'))
-            <div class="alert alert--success" role="status">
+            <div class="alert alert--success" role="status" data-flash>
                 <span class="alert__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m5 12.5 4.5 4.5L19 7.5"></path>
@@ -59,5 +60,26 @@
             <p>Proyek tugas kuliah · Laravel · data tersimpan di SQLite</p>
         </div>
     </footer>
+
+    <div class="toast-stack" data-toast-stack aria-live="polite" aria-atomic="false"></div>
+
+    <dialog class="modal" id="delete-dialog" aria-labelledby="delete-dialog-title">
+        <form method="dialog" class="modal__body">
+            <span class="modal__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7M6.5 7l.8 11.3A1.7 1.7 0 0 0 9 20h6a1.7 1.7 0 0 0 1.7-1.7L17.5 7"></path>
+                    <path d="M10.2 11v5.2M13.8 11v5.2"></path>
+                </svg>
+            </span>
+            <h2 class="modal__title" id="delete-dialog-title">Hapus pengeluaran?</h2>
+            <p class="modal__text" data-dialog-text>Transaksi ini akan dihapus dari catatanmu.</p>
+            <div class="modal__actions">
+                <button type="submit" value="cancel" class="btn btn--secondary">Batal</button>
+                <button type="submit" value="confirm" class="btn btn--danger">Ya, hapus</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="{{ asset('js/app.js') }}" defer></script>
 </body>
 </html>
