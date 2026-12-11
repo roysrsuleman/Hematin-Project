@@ -1,0 +1,1598 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengujian Aplikasi Tugas Akhir - Black-box dan White-box Testing</title>
+<style>
+:root {
+  color-scheme: light;
+  --navy: #23234a;
+  --indigo: #45418b;
+  --indigo-dark: #2e2b66;
+  --ink: #242439;
+  --muted: #54536a;
+  --rule: #8d8aa7;
+  --pale: #efedf9;
+  --paper: #faf9f6;
+  --amber: #ffda87;
+  --amber-text: #5b3500;
+  --success: #175743;
+  --failure: #93343b;
+  font: 16px/1.58 system-ui, "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: var(--paper) }
+[hidden] { display: none !important }
+a { color: var(--indigo-dark); text-underline-offset: .16em }
+button, input, select, textarea { font: inherit }
+button { cursor: pointer }
+button:disabled { opacity: .59; cursor: default }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .scroll-frame:focus-visible { outline: 3px solid #a85a0b; outline-offset: 3px }
+h1, h2, h3 { color: var(--navy); line-height: 1.18; margin: 0 0 .6rem }
+h1 { font-size: clamp(2.1rem, 5.6vw, 4rem); max-width: 16ch; letter-spacing: -.042em }
+h2 { font-size: clamp(1.65rem, 3.2vw, 2.55rem); letter-spacing: -.028em }
+h3 { font-size: 1.15rem }
+p { margin: .55rem 0 .95rem }
+ul, ol { padding-inline-start: 1.35rem }
+li + li { margin-top: .35rem }
+code, pre { font-family: Consolas, "Cascadia Mono", monospace }
+p code, li code, td code, th code { background: #f1eef8; border-radius: .24rem; padding: .05em .24em; color: #2e2b66 }
+button:not(.edge-page):not(.term-help-trigger), .action {
+  border: 2px solid #79759a; border-radius: .62rem; padding: .48rem .85rem; background: white;
+  color: var(--indigo-dark); text-decoration: none; font-weight: 680; display: inline-block;
+}
+button:not(.edge-page):not(.term-help-trigger):hover:not(:disabled), .action:hover { background: var(--pale) }
+button.primary, .action.primary { background: var(--indigo-dark) !important; color: white !important; border-color: var(--indigo-dark) !important }
+.action.primary:hover, button.primary:hover:not(:disabled) { background: var(--indigo) !important }
+.app-header {
+  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: .5rem;
+  border-bottom: 2px solid #c2bed5; padding: .34rem clamp(.65rem, 2vw, 1.6rem); background: #fff;
+}
+#location { font-weight: 725; font-size: .91rem }
+#pageNumber { margin-left: auto; color: var(--muted); font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums }
+.layout { display: grid; grid-template-columns: 224px minmax(0, 1fr); align-items: start; min-height: calc(100vh - 56px) }
+#sidebar { background: var(--navy); color: #fff; align-self: stretch; padding: 1.05rem .8rem 1.3rem; min-width: 0 }
+.sidebar-inner { position: sticky; top: 4.25rem; max-height: calc(100dvh - 4.65rem); overflow: auto; padding: .15rem .22rem .6rem }
+.course-name { font-size: .99rem; line-height: 1.35; color: white; margin: .2rem 0 .8rem; font-weight: 760 }
+.side-group { margin: .85rem 0 .3rem; font-size: .77rem; font-weight: 740; color: #ffd78a }
+#toc a { display: block; padding: .32rem .46rem; border-radius: .38rem; font-size: .9rem; color: #f1efff; text-decoration: none }
+#toc a:hover { background: #41416b }
+#toc a[aria-current="page"] { color: var(--navy); background: var(--amber); font-weight: 750 }
+.menu-hidden .layout { grid-template-columns: minmax(0, 1fr) }
+.menu-hidden #sidebar { display: none }
+#content { padding: clamp(1rem, 3vw, 2.3rem); min-width: 0; min-height: calc(100vh - 56px) }
+.panel, .page-nav { max-width: 1150px; margin: 0 auto }
+.panel { scroll-margin-top: 6.25rem }
+.panel > .lead { max-width: 78ch; font-size: 1.06rem; color: var(--muted) }
+.panel:focus { outline: none }
+.hero { background: #efeefb; border: 2px solid #918bb8; border-radius: 1.25rem; padding: clamp(1.2rem, 3vw, 2.8rem); position: relative }
+.hero p { max-width: 65ch }
+.chapter-start {
+  border-left: 5px solid #ad6d15; background: #fff2d4; color: var(--amber-text);
+  margin: 0 0 1.15rem; padding: .48rem .85rem; border-radius: 0 .5rem .5rem 0;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr)); gap: .85rem; margin: 1rem 0 }
+.card, .note, .lab-card { border: 2px solid #9691b0; background: #fff; border-radius: .78rem; padding: clamp(.8rem, 2vw, 1.14rem); min-width: 0 }
+.card p:last-child, .note p:last-child, .lab-card p:last-child { margin-bottom: 0 }
+.note { background: #fff6e1; border-color: #ad772a; margin: 1rem 0 }
+.compact { font-size: .92rem; color: var(--muted) }
+.test-diagram { margin: 1rem 0 }
+.test-flow {
+  display: grid; grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1.48fr) 2rem minmax(0, 1fr);
+  align-items: center; gap: .57rem;
+}
+.test-node {
+  display: grid; align-content: center; gap: .19rem; min-width: 0; min-height: 5.5rem;
+  padding: .6rem .75rem; border: 2px solid #767198; border-radius: .7rem; background: #fff; text-align: center;
+}
+.test-node strong { color: var(--navy); font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 1.25 }
+.test-node small { color: var(--muted); font-size: .83rem }
+.test-node--closed { background: #242439; border-color: #111124; min-height: 7rem }
+.test-node--closed strong { color: #fff }
+.test-node--closed small { color: #dedbec }
+.test-node--glass {
+  border-color: #635da6; background: linear-gradient(145deg, #fbfbff 0%, #e5e8fa 100%);
+  box-shadow: inset 0 0 0 3px #ffffffa0;
+}
+.test-node--result { border-color: #976827; background: #fff3d9 }
+.test-node--result small { color: var(--amber-text) }
+.test-arrow { position: relative; display: block; width: 2rem; height: 1rem; color: #51487d }
+.test-arrow::before { position: absolute; left: 0; top: .4rem; width: 1.65rem; height: .2rem; background: currentColor; content: "" }
+.test-arrow::after { position: absolute; right: 0; top: .14rem; border: .36rem solid transparent; border-left: .57rem solid currentColor; border-right: 0; content: "" }
+.test-trace { list-style: none; display: grid; gap: .22rem; margin: .2rem 0 0; padding: 0; text-align: left }
+.test-trace li {
+  display: grid; grid-template-columns: 5.1rem minmax(0, 1fr); gap: .35rem; margin: 0;
+  border: 1px solid #968cc4; border-radius: .32rem; background: #fff; padding: .18rem .4rem;
+  font-size: .83rem; line-height: 1.4;
+}
+.test-trace .trace-id { color: var(--indigo-dark); font-weight: 750 }
+.test-diagram figcaption { font-size: .86rem; color: var(--muted); margin-top: .55rem }
+.theory-points { margin: .9rem 0; padding: .85rem 1rem }
+.theory-points ul { margin: .3rem 0; padding-inline-start: 1.16rem }
+.theory-points h3 { margin-bottom: .35rem }
+.theory-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1.25rem }
+.theory-columns > div + div { border-inline-start: 2px solid #c6bfd8; padding-inline-start: 1rem }
+.theory-points .compact { margin-top: .5rem }
+@media (max-width: 855px) {
+  .test-flow { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: .42rem }
+  .test-node { min-height: auto; width: min(100%, 28rem); margin-inline: auto }
+  .test-node--closed { min-height: 5rem }
+  .test-arrow { justify-self: center; transform: rotate(90deg); margin-block: .55rem }
+  .theory-columns { grid-template-columns: minmax(0, 1fr) }
+  .theory-columns > div + div { border-inline-start: 0; border-top: 2px solid #c6bfd8; padding-inline-start: 0; padding-top: .75rem }
+}
+.table-wrap { overflow: auto; margin: .85rem 0; max-width: 100% }
+table { border: 2px solid var(--rule); border-collapse: collapse; width: 100%; background: white }
+caption { text-align: left; color: var(--navy); font-weight: 725; margin: .25rem 0 .45rem }
+th, td { text-align: left; vertical-align: top; padding: .46rem .6rem; border: 2px solid var(--rule); overflow-wrap: anywhere }
+thead th { background: var(--pale); color: var(--navy); text-align: center; vertical-align: middle }
+tbody th { background: #f6f4fc; color: var(--navy) }
+table.wide { min-width: 600px }
+details { border: 2px solid #8f89ac; border-radius: .65rem; background: #fff; margin: .85rem 0; padding: .53rem .78rem }
+summary { cursor: pointer; font-weight: 730; color: var(--indigo-dark) }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .48rem; margin: .65rem 0 }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr)); gap: .64rem; align-items: end; margin: .63rem 0 }
+label { display: grid; gap: .24rem; color: var(--navy); font-weight: 650 }
+input, select, textarea { width: 100%; border: 2px solid #807b9e; border-radius: .5rem; background: white; color: var(--ink); padding: .47rem .55rem; min-width: 0 }
+textarea { line-height: 1.48; resize: vertical }
+output, .feedback { display: block; margin: .65rem 0; padding: .60rem .76rem; background: var(--pale); border: 2px solid #827ba8; border-radius: .6rem }
+.passed { color: var(--success); font-weight: 730 }
+.failed { color: var(--failure); font-weight: 730 }
+.metric-row { display: flex; flex-wrap: wrap; gap: .55rem; margin: .7rem 0 }
+.metric { min-width: 140px; flex: 1; background: white; border: 2px solid #8982a7; border-radius: .66rem; padding: .52rem .7rem }
+.metric strong { display: block; color: var(--indigo-dark); font-size: 1.4rem; line-height: 1.15; font-variant-numeric: tabular-nums }
+.metric span { font-size: .9rem }
+.math-block { padding: .75rem 1rem; background: var(--pale); border: 2px solid #8781ac; border-radius: .65rem; font-size: 1.13rem; margin: .75rem 0 }
+math { font-size: 1.18em }
+.code-display { border: 2px solid #181a3c; border-radius: .72rem; background: #202341; color: #f9f7ff; padding: .8rem 1rem; white-space: pre; overflow: auto; font-size: .91rem }
+.diagram-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(210px, 1fr); gap: .85rem; align-items: start }
+.scroll-frame { max-width: 100%; overflow: auto; min-width: 0 }
+.graph-frame { border: 2px solid #938cb4; background: #fff; border-radius: .8rem; margin-bottom: .6rem }
+.cfg { display: block; width: 100%; min-width: 590px; max-width: 850px; margin: auto }
+.cfg .node rect { stroke: #766ea4; stroke-width: 2; fill: #f4f1fc }
+.cfg .node[data-kind="decision"] rect { fill: #e7e2fb; stroke: #595192 }
+.cfg .node[data-kind="return"] rect { fill: #fbf4e8; stroke: #a07239 }
+.cfg .node[data-kind="endpoint"] rect { fill: #24264c; stroke: #24264c }
+.cfg .node text { fill: #262344; text-anchor: middle; dominant-baseline: middle; font-weight: 650; font-size: 15px }
+.cfg .node[data-kind="endpoint"] text { fill: #fff }
+.cfg .node .node-number { font-weight: 800 }
+#jalur-dasar table { min-width: 720px }
+#jalur-dasar :is(th:first-child, th:nth-child(4), td:nth-child(4)) { white-space: nowrap }
+#whitePlan .planned-path { min-width: 11rem; font-weight: 650; font-variant-numeric: tabular-nums }
+.cfg .edge { fill: none; stroke: #625e78; stroke-width: 2.25; stroke-linejoin: round }
+.cfg .edge-label { fill: #393750; font-size: 14px; font-weight: 740; paint-order: stroke; stroke: white; stroke-width: 6px; stroke-linejoin: round }
+.cfg .edge.active { stroke: #a45d06; stroke-width: 4 }
+.cfg .node.visited rect { fill: #fff1c8; stroke: #a45d06 }
+.cfg .node.current rect { fill: #ffd87d; stroke: #784806; stroke-width: 3 }
+.cfg .node.visited text, .cfg .node.current text { fill: #422800 }
+.path-text { min-height: 3.2rem; overflow-wrap: anywhere }
+.diagram-hint { display: none }
+.page-nav { display: flex; justify-content: space-between; gap: .45rem; border-top: 2px solid #bcb7d1; margin-top: 1.65rem; padding-top: .85rem }
+.print-only { display: none }
+/* Keep controls within the visible content; preserve the established appearance. */
+#edgePrev{left:var(--content-edge-prev,10px);top:var(--content-edge-top,50%)}
+#edgeNext{left:var(--content-edge-next,calc(100vw - 86px));right:auto;top:var(--content-edge-top,50%)}
+
+/* Appearance from Transformasi Digital P03 v04; inline with the edge-position CSS. */
+.edge-page{position:fixed;top:50%;transform:translateY(-50%);z-index:20;width:76px;min-height:88px;padding:9px 5px;background:#115e59f5;color:white;border:1px solid #fff8;border-radius:15px;box-shadow:0 6px 24px #102f3533;text-align:center;line-height:1.25}
+button.edge-page:hover:not(:disabled){background:#134e4a;color:white;transform:translateY(-50%)}
+.edge-page .arrow{display:block;font-size:39px;line-height:1;font-weight:700}
+.edge-page .label{display:block;font-size:11px;margin-top:6px}
+.edge-page[hidden]{display:none!important}
+@media print{.edge-page{display:none!important}}
+
+/* Same accepted palette/grid as v01. Content scope wins older widget/table selectors. */
+#content .panel .table-wrap,#content .panel .tablewrap{border:0;border-radius:0}
+#content .panel table{border-collapse:collapse;border:2px solid #4f7d69;background:#fff}
+#content .panel table th,#content .panel table td{border:2px solid #4f7d69}
+#content .panel table thead th,#content .panel table tbody th{background:#e3eee3;color:#192f39}
+#content .panel .metric{border:2px solid #4f7d69;color:#192f39}
+#content .panel input[type=number],#content .panel input[type=text],#content .panel input[type=search],#content .panel select,#content .panel textarea{border:2px solid #4f7d69}
+#content .panel .controls>button:not(.term-help-trigger){border:2px solid #4f7d69}
+@media(max-width:650px){
+ #content .panel .parameter-guide tbody th{border:0;border-bottom:2px solid #4f7d69}
+ #content .panel .parameter-guide tbody td{border:0}
+ #content .panel .parameter-guide tbody td+td{border-top:2px solid #4f7d69}
+}
+
+.panel .term-help-trigger{all:unset;display:inline;font:inherit;letter-spacing:inherit;color:inherit;cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:#4f7d69;text-decoration-thickness:1px;text-underline-offset:.2em;border-radius:3px}
+.panel .term-help-trigger:hover,.panel .term-help-trigger[aria-expanded=true]{background:#e3eee3;color:#163b33}
+.panel .term-help-trigger:focus-visible{outline:3px solid #b75b28;outline-offset:4px}
+.term-help-hint{font-size:14px;color:#456457;max-width:760px}
+#termHelp{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:380px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:18px 20px;background:#fffef8;color:#192f39;border:2px solid #4f7d69;border-radius:14px;box-shadow:0 12px 40px #102f3540;z-index:1000;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;text-align:left}
+#termHelp[hidden]{display:none}
+#termHelp .term-help-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+#termHelp h2{font:700 19px/1.3 system-ui,sans-serif;margin:0;letter-spacing:0}
+#termHelp p{margin:12px 0}
+#termHelp button,#termHelp a{font:inherit}
+#termHelp button{cursor:pointer;color:#14594d;background:#edf5ef;border:1px solid #4f7d69;border-radius:8px;padding:5px 9px}
+#termHelp button:focus-visible,#termHelp a:focus-visible{outline:3px solid #b75b28;outline-offset:3px}
+#termHelp a{display:block;color:#0c5c50;text-underline-offset:3px;margin-top:12px}
+#termHelpClose{flex:none;font-size:13px!important}
+#termHelpState{font-size:12px;color:#4f685b;margin:10px 0 0}
+#termHelpExample{border-left:3px solid #4f7d69;padding-left:12px}
+@media print{#termHelp,.term-help-hint{display:none!important}.panel .term-help-trigger{text-decoration:none}}
+button.edge-page { background: #2e2b66f5 }
+button.edge-page:hover:not(:disabled) { background: #40377c }
+#content .panel table, #content .panel table th, #content .panel table td, #content .panel .metric,
+#content .panel input[type=text], #content .panel input[type=number], #content .panel select, #content .panel textarea {
+  border-color: var(--rule);
+}
+#content .panel table thead th { background: var(--pale); color: var(--navy) }
+#content .panel table tbody th { background: #f6f4fc; color: var(--navy) }
+#content .panel .controls>button:not(.term-help-trigger) { border-color: #79759a }
+@media (max-width: 879px) {
+  .diagram-layout { grid-template-columns: minmax(0, 1fr) }
+  .cfg { min-width: 615px }
+  .diagram-hint { display: block; margin: .25rem 0 .55rem }
+}
+@media (max-width: 660px) {
+  .layout { grid-template-columns: minmax(0, 1fr) }
+  #sidebar { grid-column: 1; max-height: 43dvh; overflow: auto }
+  .sidebar-inner { position: static; max-height: none; overflow: visible }
+  .app-header { flex-wrap: wrap }
+  #location { order: 2; flex-basis: 100%; font-size: .83rem }
+  #content { padding: 1rem .75rem 1.2rem }
+  .page-nav button { font-size: .91rem }
+}
+@media print {
+  .app-header, #sidebar, .page-nav, .controls, .edge-page, #termHelp, #worksheet, #worksheetHint { display: none !important }
+  body.print-worksheet .panel { display: none !important }
+  body.print-worksheet #lembar { display: block !important }
+  body.print-worksheet #lembar .print-only { display: block }
+  .layout, #content { display: block; margin: 0; padding: 0; min-height: 0 }
+  .print-only { font: 10pt/1.45 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: #000 }
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <button id="menu" type="button" aria-controls="sidebar" aria-expanded="true">☰ Menu</button>
+  <button id="back" type="button" disabled>Kembali</button>
+  <span id="location">Panduan mandiri · Mulai</span>
+  <span id="pageNumber" aria-label="Posisi halaman"></span>
+</header>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="sidebar-inner">
+      <p class="course-name">Implementasi &amp; Pengujian Perangkat Lunak</p>
+      <nav id="toc" aria-label="Isi panduan"></nav>
+    </div>
+  </aside>
+  <main id="content">
+    <section class="panel" id="mulai" data-label="Mulai" data-chapter="0" tabindex="-1">
+      <div class="hero">
+        <h1>Uji aplikasi tugas akhir</h1>
+        <p>Gunakan aplikasi dari tugas sebelumnya untuk tugas akhir IPPL. Coba black-box dan white-box testing pada contoh peminjaman alat laboratorium, lalu terapkan keduanya pada satu fitur di aplikasi Anda dan catat hasilnya.</p>
+        <a class="action primary" href="#kasus">Kenali aturan kasus</a>
+      </div>
+      <div class="grid">
+        <article class="card"><h3>Black-box</h3><p>Pilih data uji dari aturan peminjaman. Jalankan formulir dan cocokkan hasilnya dengan aturan.</p><a href="#dasar-black-box">Mulai black-box →</a></article>
+        <article class="card"><h3>White-box</h3><p>Pilih data uji dari percabangan dalam kode. Jalankan fungsi dan lihat jalur yang dilewati.</p><a href="#dasar-white-box">Mulai white-box →</a></article>
+        <article class="card"><h3>Pengujian tugas akhir</h3><p>Gunakan aplikasi yang sudah Anda buat. Pilih satu fitur, tulis aturannya, lalu terapkan teknik pengujian dari contoh pada fitur tersebut.</p><a href="#tugas-akhir">Penerapan ke tugas akhir →</a></article>
+      </div>
+      <p class="compact">Demo peminjaman bisa dijalankan di file ini. Mulai dari bab yang Anda perlukan dan buka aturan kasus saat ingin memeriksa hasil.</p>
+      <noscript><p class="note">Aktifkan JavaScript di browser agar navigasi, formulir uji, dan diagram bisa dipakai.</p></noscript>
+    </section>
+
+    <section class="panel" id="kasus" data-label="Aturan kasus" data-chapter="0" tabindex="-1" hidden>
+      <h2>Peminjaman alat laboratorium</h2>
+      <p class="lead">Laboratorium fiktif menyediakan alat untuk dipinjam mahasiswa. Formulir menerima jumlah alat dan lama peminjaman, lalu memberi keputusan. Stok acuan saat latihan adalah <strong>10 alat</strong>.</p>
+      <p>Formulir memeriksa aturan dari atas ke bawah dan menampilkan pesan pertama yang sesuai. PIN-04 dipakai setelah isian lolos PIN-01 sampai PIN-03.</p>
+      <div class="table-wrap scroll-frame" tabindex="0" role="region" aria-label="Tabel aturan peminjaman">
+        <table style="table-layout: fixed">
+          <caption>Aturan peminjaman</caption>
+          <colgroup>
+            <col style="width: 4.9rem">
+            <col>
+            <col style="width: 37%">
+          </colgroup>
+          <thead><tr><th scope="col">ID aturan</th><th scope="col">Kondisi</th><th scope="col">Hasil yang diharapkan</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row" style="white-space: nowrap">PIN-01</th>
+              <td>Formulir menolak kolom kosong dan isian seperti <code>dua</code>, <code>2,5</code>, <code>2.0</code>, atau <code>2e0</code>. Gunakan digit, dengan tanda plus atau minus bila perlu, seperti <code>2</code> atau <code>-1</code>. Formulir juga menolak bilangan di luar rentang aman JavaScript untuk menjaga ketepatan angka.</td>
+              <td><strong>Isi jumlah dan durasi dengan bilangan bulat</strong></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr>
+              <th scope="rowgroup" rowspan="2" style="white-space: nowrap">PIN-02</th>
+              <td>Jumlah yang diminta kurang dari <strong>1 alat</strong>.</td>
+              <td><strong>Jumlah minimal 1 alat</strong></td>
+            </tr>
+            <tr>
+              <td>Jumlah yang diminta melebihi stok yang tersedia.</td>
+              <td><strong>Stok tidak cukup</strong></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr>
+              <th scope="rowgroup" rowspan="2" style="white-space: nowrap">PIN-03</th>
+              <td>Durasi kurang dari <strong>1 hari</strong>.</td>
+              <td><strong>Durasi minimal 1 hari</strong></td>
+            </tr>
+            <tr>
+              <td>Durasi lebih dari <strong>7 hari</strong>.</td>
+              <td><strong>Durasi maksimal 7 hari</strong></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr>
+              <th scope="rowgroup" rowspan="2" style="white-space: nowrap">PIN-04</th>
+              <td>Jumlahnya <strong>6 alat atau lebih</strong>, atau durasinya <strong>4 hari atau lebih</strong>. Salah satu kondisi sudah cukup.</td>
+              <td><strong>Perlu persetujuan</strong></td>
+            </tr>
+            <tr>
+              <td>Jumlahnya <strong>1 sampai 5 alat</strong> dan durasinya <strong>1 sampai 3 hari</strong>.</td>
+              <td><strong>Langsung diproses</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Dengan stok <strong>10 alat</strong>, permintaan <strong>11 alat selama 8 hari</strong> menghasilkan pesan <strong>Stok tidak cukup</strong>. Formulir memeriksa jumlah sebelum durasi.</p>
+      <p class="note">Tetapkan <button class="term-help-trigger" type="button" data-help-term="oracle">hasil yang diharapkan</button> dari aturan ini. Misalnya <strong>6 alat selama 2 hari</strong> harus menghasilkan <strong>Perlu persetujuan</strong>. Simpan harapan itu sebelum menekan tombol uji.</p>
+    </section>
+
+    <section class="panel" id="dasar-black-box" data-label="Apa itu black-box?" data-chapter="1" tabindex="-1" hidden>
+      <p class="chapter-start"><strong>Mulai bab 1 · Black-box</strong> · Gunakan aturan peminjaman untuk merancang kasus uji.</p>
+      <h2>Apa itu black-box testing?</h2>
+      <figure class="test-diagram" aria-labelledby="black-box-caption">
+        <div class="test-flow">
+          <div class="test-node">
+            <small>Masukan formulir</small>
+            <strong>6 alat · 2 hari</strong>
+            <small>Kondisi awal · stok 10 alat</small>
+          </div>
+          <span class="test-arrow" aria-hidden="true"></span>
+          <div class="test-node test-node--closed">
+            <small>Kotak tertutup</small>
+            <strong>Aplikasi peminjaman</strong>
+          </div>
+          <span class="test-arrow" aria-hidden="true"></span>
+          <div class="test-node test-node--result">
+            <small>Keluaran menurut aturan</small>
+            <strong>Perlu persetujuan</strong>
+          </div>
+        </div>
+        <figcaption id="black-box-caption">Aturan PIN-04 menetapkan hasil harapan untuk masukan pada gambar. Saat praktik, bandingkan hasil itu dengan pesan yang benar-benar muncul.</figcaption>
+      </figure>
+      <div class="card theory-points theory-columns">
+        <div>
+          <h3>Kapan pakai black-box?</h3>
+          <ul>
+            <li><strong>Saat memeriksa perilaku fitur.</strong> Gunakan aturan fitur untuk menilai pesan penolakan, total transaksi, atau status yang diterima pengguna.</li>
+            <li><strong>Saat kode sumber sulit diakses atau dipahami.</strong> Spesifikasi fitur memberi acuan untuk memilih kasus. Pengembang yang memahami kode juga bisa menyusun kasus dari spesifikasi yang sama.</li>
+            <li><strong>Saat memeriksa kriteria penerimaan.</strong> Pada <em>acceptance testing</em>, petugas lab mencoba skenario peminjaman dan mencocokkan hasilnya dengan kriteria yang disepakati.</li>
+          </ul>
+          <p class="compact">Teknik ini juga dapat dipakai pada uji fungsi, integrasi, dan sistem.</p>
+        </div>
+        <div>
+          <h3>Cara menjalankan uji</h3>
+          <ol>
+            <li><strong>Tetapkan <button class="term-help-trigger" type="button" data-help-term="oracle">hasil yang diharapkan</button>.</strong> Pada stok 10, PIN-04 meminta persetujuan untuk 6 alat selama 2 hari.</li>
+            <li><strong>Jalankan kasus.</strong> Masukkan jumlah dan durasi lewat formulir atau API, lalu catat hasil yang muncul.</li>
+            <li><strong>Bandingkan hasilnya.</strong> Kasus uji lulus jika keluaran aktual cocok dengan hasil yang diharapkan.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="card theory-points">
+        <h3>Cara memilih data uji</h3>
+        <ul>
+          <li><a href="#partisi">Partisi ekuivalensi (Equivalence Partitioning)</a> memilih nilai wakil dari setiap kelompok yang dicakup, termasuk masukan yang seharusnya ditolak.</li>
+          <li><a href="#batas">Analisis nilai batas (Boundary Value Analysis)</a> memilih nilai di sekitar angka tempat aturan berubah.</li>
+          <li><a href="#tabel-keputusan">Tabel keputusan (Decision Table Testing)</a> memilih data untuk kombinasi kondisi yang mungkin terjadi.</li>
+        </ul>
+        <p class="compact">Satu kasus bisa mencakup beberapa sasaran. Contohnya 6 alat selama 2 hari mewakili kelompok 6–10 alat, menguji nilai pertama yang perlu persetujuan, dan mencakup kombinasi jumlah Ya dengan durasi Tidak.</p>
+        <p class="compact">Gunakan <a href="#kasus">aturan kasus peminjaman</a> untuk memilih masukan dan hasil harapannya.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="partisi" data-label="Partisi · Equivalence Partitioning" data-chapter="1" tabindex="-1" hidden>
+      <h2>Partisi ekuivalensi</h2>
+      <p class="compact">Equivalence Partitioning (EP)</p>
+      <div class="card theory-points">
+        <h3>Cara membentuk partisi dari aturan PIN</h3>
+        <ol>
+          <li><strong>Tentukan isian yang akan diubah.</strong> Buat isian lainnya tetap pada nilai yang sah dan belum memicu persetujuan.</li>
+          <li><strong>Cari angka yang mengubah hasil.</strong> Dari <a href="#kasus">tabel aturan PIN</a>, ambil batas minimum dan maksimum. Di dalam rentang yang sah, cari angka pertama yang memerlukan persetujuan.</li>
+          <li><strong>Kelompokkan nilai yang memberi hasil harapan sama.</strong> Pilih satu wakil dari setiap kelompok, termasuk kelompok masukan yang seharusnya ditolak.</li>
+        </ol>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3>Variasikan jumlah</h3>
+          <p>Gunakan stok <strong>10 alat</strong> dan durasi tetap <strong>2 hari</strong>. Durasi ini berada di bawah ambang 4 hari, sehingga persetujuan untuk isian yang sah ditentukan oleh jumlah.</p>
+          <p><strong>PIN-02</strong> menetapkan rentang jumlah yang sah dari <strong>1 sampai 10 alat</strong>. Di dalam rentang ini, <strong>PIN-04</strong> mulai meminta persetujuan pada <strong>6 alat</strong>. Dari situ terbentuk empat kelompok berikut.</p>
+          <ul>
+            <li><strong>Kurang dari 1 alat</strong> · Jumlah minimal 1 alat. Wakil <code>-1</code>.</li>
+            <li><strong>1–5 alat</strong> · Langsung diproses. Wakil <code>3</code>.</li>
+            <li><strong>6–10 alat</strong> · Perlu persetujuan. Wakil <code>8</code>.</li>
+            <li><strong>Lebih dari 10 alat</strong> · Stok tidak cukup. Wakil <code>12</code>.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Variasikan durasi</h3>
+          <p>Gunakan stok <strong>10 alat</strong> dan jumlah tetap <strong>2 alat</strong>. Jumlah ini berada di bawah ambang 6 alat, sehingga persetujuan untuk isian yang sah ditentukan oleh durasi.</p>
+          <p><strong>PIN-03</strong> menetapkan rentang durasi yang sah dari <strong>1 sampai 7 hari</strong>. Di dalam rentang ini, <strong>PIN-04</strong> mulai meminta persetujuan pada <strong>4 hari</strong>. Dari situ terbentuk empat kelompok berikut.</p>
+          <ul>
+            <li><strong>Kurang dari 1 hari</strong> · Durasi minimal 1 hari. Wakil <code>-1</code>.</li>
+            <li><strong>1–3 hari</strong> · Langsung diproses. Wakil <code>2</code>.</li>
+            <li><strong>4–7 hari</strong> · Perlu persetujuan. Wakil <code>5</code>.</li>
+            <li><strong>Lebih dari 7 hari</strong> · Durasi maksimal 7 hari. Wakil <code>9</code>.</li>
+          </ul>
+        </article>
+      </div>
+      <p>Kedua pembagian di atas memakai masukan bilangan bulat. Untuk menguji format pada <strong>PIN-01</strong>, coba kolom kosong, <code>dua</code>, atau <code>2,5</code>. Isi kolom lainnya dengan data yang sah agar pesan bisa dikaitkan dengan isian yang sedang diuji.</p>
+      <details><summary>Contoh satu kasus lengkap</summary><p>BB-01 · PIN-02. Dengan stok 10, isi jumlah <code>12</code> dan durasi <code>2</code>. Kirim formulir. Sistem diharapkan menampilkan <strong>Stok tidak cukup</strong>. Simpan pesan yang benar-benar terlihat pada kolom hasil aktual.</p></details>
+    </section>
+
+    <section class="panel" id="batas" data-label="Nilai batas · Boundary Value Analysis" data-chapter="1" tabindex="-1" hidden>
+      <h2>Analisis nilai batas</h2>
+      <p class="compact">Boundary Value Analysis (BVA)</p>
+      <div class="card theory-points">
+        <ul>
+          <li><strong>Cari titik perpindahan aturan.</strong> <button class="term-help-trigger" type="button" data-help-term="batas">Analisis nilai batas</button> memakai nilai batas dan tetangganya pada data yang berurutan, seperti jumlah atau durasi.</li>
+          <li><strong>Tentukan hasil di setiap sisi batas.</strong> Dengan stok 10 dan durasi 2 hari, 5 alat adalah jumlah terakhir yang langsung diproses. 6 alat adalah jumlah pertama yang perlu persetujuan.</li>
+          <li><strong>Tetapkan masukan lain.</strong> Pertahankan durasi 2 hari ketika menguji jumlah. Pada 4 hari, aturan durasi sudah meminta persetujuan untuk kedua jumlah.</li>
+        </ul>
+      </div>
+      <details>
+        <summary>BVA dua nilai dan tiga nilai</summary>
+        <p>Tombol latihan memakai <strong>BVA dua nilai</strong>. Pada peralihan 5 ke 6, tes nilai batas dan tetangga terdekat di kelompok sebelah, yaitu 5 dan 6.</p>
+        <p><strong>BVA tiga nilai</strong> menguji batas itu sendiri dan kedua tetangganya. Pada batas 5, coba 4, 5, dan 6. Pada batas 6, coba 5, 6, dan 7. Jika kedua daftar digabung, data uji yang berbeda adalah 4, 5, 6, dan 7. Anda bisa memasukkan angka-angka itu di <a href="#uji-black-box">formulir uji</a>.</p>
+      </details>
+      <p>Pilih salah satu angka di bawah untuk menyiapkan kasus pada formulir. Tetapkan hasil harapannya sebelum menjalankan.</p>
+      <div id="boundaryCards" class="grid"></div>
+    </section>
+
+    <section class="panel" id="tabel-keputusan" data-label="Tabel · Decision Table Testing" data-chapter="1" tabindex="-1" hidden>
+      <h2>Tabel keputusan</h2>
+      <p class="compact">Decision Table Testing</p>
+      <div class="card theory-points">
+        <ul>
+          <li><strong>Pakai saat beberapa kondisi menentukan hasil.</strong> Pada <button class="term-help-trigger" type="button" data-help-term="keputusan">tabel keputusan</button>, satu kombinasi yang mungkin menjadi satu aturan uji.</li>
+          <li><strong>Tulis hasil dari spesifikasi.</strong> Setelah isian dinyatakan sah, PIN-04 meminta persetujuan jika jumlah minimal 6 atau durasi minimal 4.</li>
+          <li><strong>Cari data yang menghasilkan kombinasi itu.</strong> Pada K3, 2 alat menjawab Tidak untuk kondisi jumlah dan 4 hari menjawab Ya untuk kondisi durasi. Hasil harapannya <strong>Perlu persetujuan</strong>.</li>
+        </ul>
+      </div>
+      <p class="compact diagram-hint">Geser tabel ke samping untuk membaca kolom yang berada di luar layar.</p>
+      <div class="table-wrap scroll-frame" tabindex="0" role="region" aria-label="Kombinasi kondisi persetujuan">
+        <table class="wide">
+          <caption>Aturan PIN-04 untuk masukan yang sah dan stok 10</caption>
+          <thead><tr><th scope="col">Kasus</th><th scope="col">Jumlah ≥ 6</th><th scope="col">Durasi ≥ 4</th><th scope="col">Data uji</th><th scope="col">Hasil harapan</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">K1</th><td>Tidak</td><td>Tidak</td><td>2 alat, 2 hari</td><td>Langsung diproses</td></tr>
+            <tr><th scope="row">K2</th><td>Ya</td><td>Tidak</td><td>6 alat, 2 hari</td><td>Perlu persetujuan</td></tr>
+            <tr><th scope="row">K3</th><td>Tidak</td><td>Ya</td><td>2 alat, 4 hari</td><td>Perlu persetujuan</td></tr>
+            <tr><th scope="row">K4</th><td>Ya</td><td>Ya</td><td>6 alat, 4 hari</td><td>Perlu persetujuan</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>K2 dan K3 menguji setiap alasan secara terpisah. K4 memeriksa hasil saat keduanya berlaku bersamaan. Gunakan <a href="#uji-black-box">formulir uji</a> untuk mencatat hasil aktual.</p>
+    </section>
+
+    <section class="panel" id="uji-black-box" data-label="Jalankan uji black-box" data-chapter="1" tabindex="-1" hidden>
+      <h2>Uji satu aturan, catat hasilnya</h2>
+      <p class="lead">Stok 10 alat. Pilih hasil harapan dari <a href="#kasus">aturan kasus</a> sebelum menjalankan uji. Status <strong>Lulus</strong> muncul jika hasil aktual cocok dengan harapan yang Anda pilih. Coba 5 dan 6 alat selama 2 hari pada rilis A, lalu ulangi pada rilis B. Untuk 6 alat, pilih <strong>Perlu persetujuan</strong> sesuai PIN-04.</p>
+      <div class="lab-card">
+        <div class="controls">
+          <button type="button" data-black-case="5,2">Siapkan 5 alat, 2 hari</button>
+          <button type="button" data-black-case="6,2">Siapkan 6 alat, 2 hari</button>
+          <button type="button" data-black-case="6,4">Siapkan 6 alat, 4 hari</button>
+        </div>
+        <form id="blackForm">
+          <div class="form-grid">
+            <label>Rilis aplikasi<select id="blackRelease"><option value="A">Rilis A</option><option value="B">Rilis B</option></select></label>
+            <label>Jumlah alat<input id="blackQuantity" type="text" inputmode="numeric" value="5" spellcheck="false"></label>
+            <label>Durasi (hari)<input id="blackDays" type="text" inputmode="numeric" value="2" spellcheck="false"></label>
+            <label>Hasil yang diharapkan<select id="blackExpected" required></select></label>
+          </div>
+          <button class="primary" type="submit">Jalankan kasus black-box</button>
+        </form>
+        <output id="blackResult" role="status">Pilih hasil harapan untuk membandingkannya dengan keluaran formulir.</output>
+      </div>
+      <div class="table-wrap scroll-frame" tabindex="0" role="region" aria-label="Catatan eksekusi black-box">
+        <table class="wide">
+          <caption>Catatan eksekusi black-box</caption>
+          <thead><tr><th scope="col">Uji</th><th scope="col">Rilis</th><th scope="col">Jumlah / hari</th><th scope="col">Harapan</th><th scope="col">Aktual</th><th scope="col">Status</th></tr></thead>
+          <tbody id="blackLog"><tr><td colspan="6">Belum ada eksekusi.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="controls"><button type="button" id="blackDownload" disabled>Unduh log black-box</button></div>
+      <details><summary>Pembahasan setelah mencoba</summary><p>Pada rilis A, <strong>6 alat, 2 hari</strong> tampil sebagai <strong>Langsung diproses</strong>. Aturan meminta persetujuan mulai 6, sedangkan rilis A mulai memintanya pada 7. Pada rilis B, kasus yang sama seharusnya lulus. Durasi 2 hari membantu menguji aturan jumlah saja. Pada durasi 4 hari, kedua rilis sudah meminta persetujuan berdasarkan durasi. Ulangi juga 5 alat selama 2 hari untuk memeriksa bahwa permintaan itu tetap langsung diproses setelah perbaikan.</p><p>Jika rilis B sudah cocok, simpan kedua bukti dengan rilisnya masing-masing. Untuk laporan cacat, tulis langkah reproduksi, harapan, aktual, dan hasil uji ulang.</p></details>
+    </section>
+
+    <section class="panel" id="dasar-white-box" data-label="Apa itu white-box?" data-chapter="2" tabindex="-1" hidden>
+      <p class="chapter-start"><strong>Mulai bab 2 · White-box</strong> · Gunakan alur kode untuk merancang kasus uji.</p>
+      <h2>Apa itu white-box testing?</h2>
+      <figure class="test-diagram" aria-labelledby="white-box-caption">
+        <div class="test-flow">
+          <div class="test-node">
+            <small>Data untuk fungsi</small>
+            <strong>6 alat · 2 hari</strong>
+            <small>Stok 10 alat</small>
+          </div>
+          <span class="test-arrow" aria-hidden="true"></span>
+          <div class="test-node test-node--glass">
+            <small>Kotak transparan · Glass-box</small>
+            <strong>Fungsi peminjaman</strong>
+            <ol class="test-trace">
+              <li><span class="trace-id">D1–D4</span><span>Jumlah dan durasi lolos pemeriksaan batas</span></li>
+              <li><span class="trace-id">D5 · Ya</span><span>Jumlah mencapai 6 alat</span></li>
+              <li><span class="trace-id">A1</span><span>Tetapkan perlu persetujuan</span></li>
+              <li><span class="trace-id">D6 · Tidak</span><span>Durasi kurang dari 4 hari</span></li>
+              <li><span class="trace-id">R5</span><span>Kembalikan keputusan</span></li>
+            </ol>
+          </div>
+          <span class="test-arrow" aria-hidden="true"></span>
+          <div class="test-node test-node--result">
+            <small>Hasil dalam aplikasi</small>
+            <strong>Perlu persetujuan</strong>
+          </div>
+        </div>
+        <figcaption id="white-box-caption">Glass-box adalah nama lain white-box. Ringkasan jejak ini memakai rilis B dan masukan yang sama dengan contoh black-box.</figcaption>
+      </figure>
+      <div class="card theory-points theory-columns">
+        <div>
+          <h3>Kapan pakai white-box?</h3>
+          <ul>
+            <li><strong>Untuk memeriksa cabang kode.</strong> Pilih data setelah membaca fungsi. Contohnya, 10 dan 11 alat pada stok 10 memicu cabang Tidak dan Ya saat mengecek stok.</li>
+            <li><strong>Ikuti jalur eksekusi.</strong> Jalur adalah urutan langkah dari masuk sampai keluar fungsi. Pada gambar, D5 memilih cabang Ya dan D6 memilih Tidak.</li>
+            <li><strong>Ukur cakupan.</strong> Catat bagian alur yang dijalankan oleh kumpulan kasus. Pada praktik ini, bagian itu berupa panah pada graf alur kontrol.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Modul mana yang layak dipilih?</h3>
+          <p>Cakupan white-box dapat difokuskan pada modul atau fungsi tertentu sesuai tujuan uji. Untuk tugas akhir, pilih satu fungsi inti dari aplikasi yang sudah Anda buat.</p>
+          <ul>
+            <li><strong>Dampak besar.</strong> Keputusan yang salah dapat mengubah stok, total pembayaran, atau status permohonan.</li>
+            <li><strong>Percabangan penting.</strong> Ada beberapa cara untuk menerima, memproses, atau menolak masukan.</li>
+            <li><strong>Perubahan atau riwayat cacat.</strong> Aturannya baru berubah atau pernah gagal dalam pengujian.</li>
+          </ul>
+          <p class="compact">Di contoh ini, fungsi keputusan peminjaman dipilih karena memeriksa batas stok dan menentukan persetujuan.</p>
+        </div>
+      </div>
+      <p class="compact">Mulai dari <a href="#kode">kode fungsi</a>, gambar graf (Control Flow Graph), lalu hitung kompleksitas siklomatik (Cyclomatic Complexity) untuk memilih jalur dan menjalankan kasus uji.</p>
+    </section>
+
+    <section class="panel" id="kode" data-label="Membaca fungsi yang diuji" data-chapter="2" tabindex="-1" hidden>
+      <h2>Batas uji dan kode sumber</h2>
+      <p class="lead">Kita akan menguji <strong>satu fungsi keputusan peminjaman</strong>. Fungsinya menerima jumlah dan durasi bilangan bulat, lalu memeriksa kelayakan terhadap stok dan <a href="#kasus">aturan kasus</a>.</p>
+      <div class="grid">
+        <article class="card"><h3>Masukan fungsi</h3><p><code>jumlah</code> adalah banyaknya alat yang diminta, <code>hari</code> adalah lama peminjaman, dan <code>stok</code> adalah banyaknya alat yang tersedia. Latihan memakai stok 10 sebagai acuan dan stok 5 untuk melihat pengaruhnya pada jalur.</p></article>
+        <article class="card"><h3>Ruang lingkup</h3><p>Kode formulir memeriksa jenis isian sebelum memanggil fungsi. Graf dan angka cakupan white-box di bab ini dihitung hanya untuk fungsi di bawah.</p></article>
+      </div>
+      <p>Ikuti setiap <code>if</code>. Jika kondisi benar dan barisnya mengandung <code>return</code>, fungsi selesai di situ. Jika pemeriksaan awal lolos, dua <code>if</code> terakhir tetap diperiksa berurutan.</p>
+      <div class="controls"><button type="button" id="copyCode">Salin kode fungsi</button><span id="copyResult" class="compact" role="status"></span></div>
+      <pre class="code-display" tabindex="0" aria-label="Kode JavaScript yang benar-benar dijalankan"><code id="functionSource"></code></pre>
+      <details><summary>Apa peran rekam dan angka ambang?</summary><p>Latihan white-box memasok <code>rekam(id, nilai)</code> untuk mencatat ID simpul dan meneruskan nilainya. Saat fungsi dipanggil tanpa pencatat, <code>rekam</code> bawaan langsung meneruskan nilai. ID seperti <code>D1</code> dan <code>R1</code> menghubungkan kode dengan graf. <code>ambangJumlah</code> bernilai 6 pada rilis acuan sesuai aturan, sedangkan angka 4 pada D6 adalah durasi mulai memerlukan persetujuan. ID <code>R1</code> hingga <code>R5</code> menunjukkan tempat fungsi mengembalikan hasil. Teks pesan ditampilkan oleh antarmuka sesuai kode hasil, misalnya <code>STOK</code> menjadi <strong>Stok tidak cukup</strong>.</p></details>
+    </section>
+
+    <section class="panel" id="graf" data-label="Menggambar alur dari kode" data-chapter="2" tabindex="-1" hidden>
+      <h2>Dari kode ke graf alur kontrol</h2>
+      <p class="compact">Control Flow Graph (CFG)</p>
+      <p class="lead"><button class="term-help-trigger" type="button" data-help-term="cfg">Control Flow Graph</button> (CFG) menggambar perpindahan eksekusi. Beri nomor pada setiap simpul, lalu gambar panah sesuai kelanjutan kode. Tulis Ya dan Tidak pada panah yang keluar dari simpul keputusan.</p>
+      <p class="compact diagram-hint">Geser diagram ke samping jika ada bagian di luar layar.</p>
+      <div class="diagram-layout">
+        <div id="staticGraph" class="scroll-frame graph-frame" role="region" aria-label="Graf alur kontrol. Geser mendatar pada layar kecil." tabindex="0"></div>
+        <div class="card">
+          <h3>Cara membacanya</h3>
+          <ol>
+            <li>Mulai dari simpul <strong>1 (Masuk)</strong>. Simpul <strong>2 (D1)</strong> memeriksa jumlah di bawah 1.</li>
+            <li>Jika jawabannya <strong>Ya</strong>, ikuti panah ke <strong>3 (R1)</strong>, lalu ke <strong>16 (Keluar)</strong>. Jika <strong>Tidak</strong>, lanjut ke <strong>4 (D2)</strong>.</li>
+            <li>Jika D4 menjawab Tidak, A0 menetapkan keputusan awal <strong>Langsung diproses</strong>. Pada D5, cabang Ya menjalankan A1. Kedua cabang kemudian menuju D6.</li>
+            <li>Jika D6 menjawab Ya, A2 menetapkan <strong>Perlu persetujuan</strong> lalu menuju R5. Jika D6 menjawab Tidak, fungsi langsung menuju R5 untuk mengembalikan keputusan yang sudah ditetapkan. Semua <code>return</code> menuju simpul <strong>Keluar</strong>.</li>
+          </ol>
+          <p class="compact">Gunakan nomor untuk menulis jalur. Cocokkan label seperti D1 dan R1 dengan <a href="#kode">baris kode</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="kompleksitas" data-label="Menghitung kompleksitas" data-chapter="2" tabindex="-1" hidden>
+      <h2>Berapa jalur independen yang dicari?</h2>
+      <p class="compact">Kompleksitas siklomatik · Cyclomatic Complexity</p>
+      <p class="lead"><button class="term-help-trigger" type="button" data-help-term="vg">Kompleksitas siklomatik</button> memberi ukuran banyaknya jalur yang saling independen pada graf. Kita memakai graf satu fungsi, dengan satu simpul masuk dan satu simpul keluar.</p>
+      <div class="math-block">
+        <math display="block" aria-label="V dari G sama dengan E dikurangi N ditambah dua">
+          <mi>V</mi><mo>(</mo><mi>G</mi><mo>)</mo><mo>=</mo><mi>E</mi><mo>−</mo><mi>N</mi><mo>+</mo><mn>2</mn>
+        </math>
+        <math display="block" aria-label="V dari G sama dengan dua puluh satu dikurangi enam belas ditambah dua, hasilnya tujuh">
+          <mi>V</mi><mo>(</mo><mi>G</mi><mo>)</mo><mo>=</mo><mn>21</mn><mo>−</mo><mn>16</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>7</mn>
+        </math>
+      </div>
+      <div class="grid">
+        <article class="card"><h3>N = 16 simpul</h3><p>2 simpul masuk/keluar, 6 keputusan D1–D6, 3 penetapan nilai A0–A2, dan 5 pengembalian R1–R5.</p></article>
+        <article class="card"><h3>E = 21 sisi</h3><p>Ada 12 panah keluar dari enam keputusan. Sembilan panah lainnya menghubungkan simpul yang punya satu kelanjutan.</p></article>
+      </div>
+      <p>Periksa silang pada graf ini. Enam keputusan biner ditambah satu memberi hasil yang sama, <strong>7</strong>. Pada stok 10 ada delapan jalur lengkap yang dapat terjadi. Buka <a href="#jalur-dasar">tabel jalur</a> untuk melihat tujuh jalur dasar dan satu kombinasi tambahan.</p>
+    </section>
+
+    <section class="panel" id="jalur-dasar" data-label="Menyusun jalur dan memilih data uji" data-chapter="2" tabindex="-1" hidden>
+      <h2>Tujuh jalur dasar dan satu jalur tambahan</h2>
+      <p class="compact">Pengujian jalur dasar · Basis Path Testing</p>
+      <p class="lead">Graf memiliki <a href="#kompleksitas">kompleksitas siklomatik 7</a>. Dengan stok 10, ketujuh <button class="term-help-trigger" type="button" data-help-term="basis">jalur dasar</button> pada tabel dapat dijalankan. Mulai dari P1. Untuk P2–P7, pilih jalur yang menambah panah yang belum tercakup oleh jalur sebelumnya.</p>
+      <p>Catat nomor simpul yang dilalui, mulai dari 1 (Masuk) sampai 16 (Keluar). Setiap pasangan nomor harus terhubung oleh panah. Nomor boleh meloncat jika panahnya memang ada.</p>
+      <p class="note"><strong>Contoh P4.</strong> Masukan 0 alat membuat simpul 2 (D1) menjawab Ya. Ikuti panah ke simpul 3 (R1), lalu ke 16. Tulis jalurnya <strong id="p4NumberedPath"></strong>.</p>
+      <details>
+        <summary>Lihat graf bernomor untuk mencocokkan jalur</summary>
+        <p class="compact diagram-hint">Geser diagram ke samping jika ada bagian di luar layar.</p>
+        <div id="planGraph" class="scroll-frame graph-frame" role="region" aria-label="Graf bernomor untuk rancangan jalur. Geser mendatar pada layar kecil." tabindex="0"></div>
+      </details>
+      <div class="table-wrap scroll-frame" tabindex="0" role="region" aria-label="Rancangan jalur dasar dengan urutan simpul dan masukan uji">
+        <table class="wide">
+          <caption>Rancangan kasus white-box sebelum eksekusi</caption>
+          <thead><tr><th scope="col">Jalur</th><th scope="col">Urutan simpul</th><th scope="col">Jumlah / hari</th><th scope="col">Sisi baru</th><th scope="col">Hasil harapan</th><th scope="col">Siapkan uji</th></tr></thead>
+          <tbody id="whitePlan"></tbody>
+        </table>
+      </div>
+      <p class="note">P8 menggabungkan jawaban Ya pada simpul 11 (D5) dan 13 (D6). P2 dan P3 sudah mewakili kedua cabang itu secara terpisah. P8 menjadi uji tambahan untuk gabungannya.</p>
+    </section>
+
+    <section class="panel" id="uji-white-box" data-label="Jalankan dan ukur white-box" data-chapter="2" tabindex="-1" hidden>
+      <h2>Lihat kode menempuh jalurnya</h2>
+      <p class="lead"><a href="#jalur-dasar">Siapkan P1 dari tabel jalur</a> untuk melihat cakupan awal. Lanjutkan dengan P2 dan P3, lalu jalankan ketujuh jalur dasar untuk menyelesaikan satu rangkaian uji pada stok 10.</p>
+      <div class="lab-card">
+        <form id="whiteForm">
+          <div class="form-grid">
+            <label>Stok tersedia<select id="whiteStock"><option value="10">10 alat</option><option value="5">5 alat</option></select></label>
+            <label>Jumlah diminta<input id="whiteQuantity" type="number" step="1" value="2" required></label>
+            <label>Durasi (hari)<input id="whiteDays" type="number" step="1" value="2" required></label>
+            <label>Hasil yang diharapkan<select id="whiteExpected" required></select></label>
+          </div>
+          <div class="controls">
+            <button type="submit" class="primary">Jalankan satu kasus</button>
+            <button type="button" id="runBasis">Jalankan P1–P7 (stok 10)</button>
+            <button type="button" id="runP8">Jalankan P8 (stok 10)</button>
+          </div>
+        </form>
+        <output id="whiteResult" role="status">Siapkan kasus uji dan amati hasilnya.</output>
+      </div>
+      <div class="metric-row" aria-label="Ringkasan hasil uji">
+        <div class="metric"><strong id="edgeCount">0 / 21</strong><span>Sisi CFG tercakup</span></div>
+        <div class="metric"><strong id="edgePct">0%</strong><span>Cakupan sisi CFG</span></div>
+        <div class="metric"><strong id="pathCount">0</strong><span>Jalur lengkap berbeda</span></div>
+      </div>
+      <p id="stockFiveLimit" class="compact" hidden>Dengan stok 5, cakupan tertinggi pada graf ini adalah <strong>19 dari 21 sisi (90,48%)</strong>. Lihat alasannya di <a href="#jalur-mustahil">halaman jalur yang tidak tercapai</a>.</p>
+      <p class="compact">Ringkasan dan log mengikuti stok yang dipilih. Jika sebuah kasus diulang, log menambah baris baru dan cakupan tetap menghitung setiap sisi satu kali. Klik <strong>Lihat jejak</strong> di tabel log untuk membuka kembali jejak suatu kasus.</p>
+      <p class="compact diagram-hint">Geser diagram ke samping jika ada bagian di luar layar.</p>
+      <div class="diagram-layout">
+        <div id="liveGraph" class="scroll-frame graph-frame" role="region" aria-label="Graf eksekusi. Geser mendatar pada layar kecil." tabindex="0"></div>
+        <div class="card">
+          <h3>Jejak eksekusi</h3>
+          <p id="traceMeta" class="compact" role="status"></p>
+          <p id="pathText" class="path-text">Jalankan kasus untuk melihat urutan simpul.</p>
+          <p id="stepText" aria-live="polite">Penanda terang mengikuti langkah yang sedang dilihat.</p>
+          <div class="controls">
+            <button type="button" id="traceStart" disabled>Awal jejak</button>
+            <button type="button" id="traceStep" disabled>Langkah maju</button>
+            <button type="button" id="tracePlay" disabled>Putar jejak</button>
+          </div>
+          <details><summary>Cara menghitung cakupan</summary><p>Hitung panah yang benar-benar dilewati, satu kali per panah walaupun beberapa tes melaluinya.</p>
+            <math display="block" aria-label="Cakupan sisi sama dengan sisi yang dilalui dibagi total sisi, dikali seratus persen">
+              <mfrac><mtext>Sisi yang dilalui</mtext><mtext>Total sisi</mtext></mfrac><mo>×</mo><mn>100</mn><mo>%</mo>
+            </math>
+            <p>Sesudah P1 saja, <strong>9 dari 21</strong> panah dilalui, sekitar <strong>42,86%</strong>. P1–P7 mencapai <strong>21 dari 21</strong> pada fungsi ini. P8 menambah jalur lengkap yang berbeda tanpa menambah panah tercakup.</p>
+            <p>P1–P8 membandingkan hasil dan jalur dengan rancangan. Uji manual membandingkan hasil dengan harapan yang Anda pilih, lalu menampilkan jejak untuk diperiksa sendiri. Jika Anda mengubah masukan atau harapan dari kasus yang disiapkan, formulir memperlakukannya sebagai uji manual.</p>
+          </details>
+        </div>
+      </div>
+      <div class="table-wrap scroll-frame" tabindex="0" role="region" aria-label="Catatan eksekusi white-box">
+        <table class="wide"><caption id="whiteLogCaption">Catatan eksekusi white-box · stok 10</caption>
+          <thead><tr><th scope="col">Uji</th><th scope="col">Jumlah / hari</th><th scope="col">Harapan</th><th scope="col">Aktual</th><th scope="col">Status</th><th scope="col">Bukti</th></tr></thead>
+          <tbody id="whiteLog"></tbody>
+        </table>
+      </div>
+      <div class="controls"><button type="button" id="whiteDownload" disabled>Unduh log white-box</button></div>
+    </section>
+
+    <section class="panel" id="jalur-mustahil" data-label="Jalur yang belum atau tak bisa diuji" data-chapter="2" tabindex="-1" hidden>
+      <h2>Kenapa jalur itu tidak tercapai?</h2>
+      <p class="lead">Lihat masukan, kondisi awal, dan aturan yang wajib dipenuhi. Tiga situasi berikut memerlukan tindakan berbeda.</p>
+      <div class="grid">
+        <article class="card"><h3>Data ujinya belum ada</h3><p>Pada stok 10, jalur penolakan karena stok bisa dicapai dengan 11 alat. Jika catatan belum memuat kasus itu, siapkan P5 dan jalankan.</p><a href="#jalur-dasar">Cari P5 di tabel jalur →</a></article>
+        <article class="card"><h3>Jalur mustahil pada stok tertentu</h3><p>Pada stok 5, jumlah yang lolos D2 paling banyak 5, sehingga D5 selalu menjawab Tidak. Jika jumlah 6, fungsi sudah berhenti pada D2. Panah D5 menuju A1 dan A1 menuju D6 terhalang, sehingga stok 5 bisa mencakup paling banyak 19 dari 21 sisi. Uji dengan stok 10 untuk melihat cabang D5 Ya.</p><button type="button" id="prepareLowStock">Coba 6 alat dengan stok 5</button></article>
+        <article class="card"><h3>Aturan wajib terhalang</h3><p>Bayangkan fungsi selalu mengembalikan <em>Langsung diproses</em> begitu jumlahnya 1–10, sebelum memeriksa persetujuan. Permintaan 6 alat selama 2 hari akan langsung diproses, padahal PIN-04 mewajibkan persetujuan. Catat selisih itu sebagai cacat.</p></article>
+      </div>
+      <details><summary>Bagaimana menuliskannya dalam laporan?</summary><p>Sebutkan jalur dan ruang lingkupnya, misalnya “Pada konfigurasi stok 5, cabang D5 Ya tidak dapat dijalankan karena D2 membatasi jumlah yang lolos sampai 5.” Cari masukan atau lingkungan yang sah untuk menjalankan jalur. Jika gabungan kondisinya mustahil pada semua masukan yang sah, catat alasannya dan laporkan cakupan yang benar-benar terukur.</p><p>Contoh gabungan mustahil: satu nilai jumlah yang tetap tidak mungkin sekaligus memenuhi <code>jumlah ≥ 6</code> dan <code>jumlah ≤ 5</code>.</p></details>
+    </section>
+
+    <section class="panel" id="tugas-akhir" data-label="Uji aplikasi tugas akhir Anda" data-chapter="3" tabindex="-1" hidden>
+      <p class="chapter-start"><strong>Mulai bab 3 · Tugas akhir</strong> · Terapkan latihan pada salah satu fitur aplikasi Anda.</p>
+      <h2>Uji aplikasi yang sudah Anda buat</h2>
+      <p class="lead">Pada tugas sebelumnya, Anda sudah membuat aplikasi. Sekarang pilih salah satu fitur yang sudah berjalan, lalu terapkan black-box dan white-box testing pada fitur itu. Aturan, masukan, kode, dan hasil pengujian mengikuti aplikasi Anda.</p>
+      <p>Mulai dari fitur yang hasilnya mudah diperiksa, seperti jumlah pembelian, peminjaman, reservasi, atau perubahan status layanan. Tuliskan aturan fitur tersebut sebelum memilih data uji. Nilai batas diambil dari aturan aplikasi Anda.</p>
+      <ol>
+        <li><strong>Pilih fitur aplikasi yang sudah tersedia.</strong> Tulis nama aplikasi, fungsi fitur, dan aturannya. Catat versi, tanggal, lingkungan, dan data awal agar pengujian dapat diulang pada keadaan yang sama.</li>
+        <li><strong>Rancang uji sebelum menjalankan.</strong> Untuk black-box, hubungkan kasus ke aturan fitur. Gunakan Equivalence Partitioning (EP) untuk kelompok masukan, Boundary Value Analysis (BVA) untuk nilai batas yang berurutan, dan Decision Table Testing ketika kombinasi kondisi menentukan hasil. Untuk white-box, pilih fungsi inti yang menjalankan fitur, gambar CFG dari kode versi itu, beri nomor simpul, dan hitung V(G). Tulis urutan simpul setiap jalur dasar, lalu pilih data yang dapat melewatinya.</li>
+        <li><strong>Jalankan di aplikasi sendiri.</strong> Gunakan formulir atau API untuk melihat keluaran black-box. Untuk white-box, panggil fungsi dari pengujian unit atau jalankan fitur dengan log/debugger yang mengonfirmasi jalurnya. Catat alat, lingkup, dan penyebut jika memakai laporan coverage.</li>
+        <li><strong>Catat bukti dan uji ulang.</strong> Simpan keluaran aktual, tangkapan layar atau log, status, dan langkah reproduksi untuk kegagalan. Jalankan ulang kasus pada versi perbaikan, bersama kasus dekat batasnya.</li>
+        <li><strong>Tarik simpulan sesuai lingkup.</strong> Laporkan kasus yang dijalankan serta hasilnya. Jelaskan fungsi yang dihitung, sisi atau cabang yang belum tercakup, dan konfigurasi yang diperlukan untuk mengulang hasil.</li>
+      </ol>
+      <details><summary>Contoh penerapan pada aplikasi toko yang sudah dibuat</summary>
+        <p>Misalnya aplikasi toko Anda sudah menerima pembelian. Aturannya mengizinkan pembelian mulai dari 1 barang hingga jumlah stok. Contoh ini memakai stok awal <strong>8 barang</strong>. Pakai aturan dan stok aplikasi Anda saat menyiapkan pengujian sendiri.</p>
+        <p><strong>Black-box.</strong> Dari aturan itu, ada tiga kelompok masukan. Jumlah di bawah 1 ditolak, jumlah 1–8 diterima, dan jumlah di atas 8 ditolak karena stok kurang. Untuk menguji peralihan antarkelompok, jalankan kasus pada kedua sisi setiap batas.</p>
+        <div class="table-wrap scroll-frame" tabindex="0" role="region" aria-label="Contoh memindahkan analisis nilai batas ke fitur pembelian">
+          <table>
+            <caption>Boundary Value Analysis pada jumlah pembelian</caption>
+            <thead><tr><th scope="col" style="white-space: nowrap">Jumlah</th><th scope="col">Posisi nilai uji</th><th scope="col">Hasil harapan dari aturan</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">0</th><td>Tepat di bawah jumlah minimum</td><td>Permintaan ditolak karena jumlah kurang dari 1.</td></tr>
+              <tr><th scope="row">1</th><td>Jumlah minimum</td><td>Jumlah diterima dan pembelian dapat dilanjutkan.</td></tr>
+              <tr><th scope="row">8</th><td>Sama dengan stok</td><td>Jumlah diterima dan pembelian dapat dilanjutkan.</td></tr>
+              <tr><th scope="row">9</th><td>Melebihi stok satu barang</td><td>Permintaan ditolak karena stok tidak cukup.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Pastikan isian lain seperti alamat dan pilihan pembayaran sudah sah. Kembalikan stok menjadi 8 sebelum menjalankan kasus berikutnya jika pembelian sebelumnya mengurangi stok. Catat pesan atau respons aktual aplikasi pada tiap kasus.</p>
+        <p><strong>White-box.</strong> Buka kode fungsi yang memeriksa jumlah pembelian. Misalnya D1 memeriksa <code>jumlah &lt; 1</code>. Jika Ya, fungsi menolak pembelian. Jika Tidak, D2 memeriksa <code>jumlah &gt; stok</code>. Pada D2 Ya, pembelian ditolak karena stok kurang. Pada D2 Tidak, jumlah diterima. Dua keputusan biner pada fungsi contoh ini memberi <math aria-label="V dari G sama dengan dua ditambah satu, yaitu tiga"><mi>V</mi><mo>(</mo><mi>G</mi><mo>)</mo><mo>=</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>3</mn></math>. Pilih data untuk ketiga jalur berikut.</p>
+        <ul>
+          <li><strong>0 barang</strong> menjalankan D1 Ya dan keluar dengan penolakan karena jumlah kurang dari 1.</li>
+          <li><strong>9 barang</strong> menjalankan D1 Tidak lalu D2 Ya dan keluar dengan penolakan karena stok kurang.</li>
+          <li><strong>1 barang</strong> menjalankan D1 Tidak lalu D2 Tidak dan diterima. Pada stok yang sama, 8 barang melalui jalur ini juga, sekaligus menguji batas stok pada black-box.</li>
+        </ul>
+        <p>Ikuti <a href="#graf">cara menggambar graf pada contoh peminjaman</a> dengan memakai kode aplikasi Anda. Jalankan kasus dan simpan jalur aktual. Jika pengujian fungsi dan formulir memakai masukan yang sama, catat bukti masing-masing. Formulir memperlihatkan hasil yang diterima pengguna, sedangkan jejak fungsi memperlihatkan keputusan yang dilewati.</p>
+      </details>
+      <details><summary>Contoh tabel yang sudah terisi</summary>
+        <div class="table-wrap scroll-frame" tabindex="0" role="region" aria-label="Contoh tabel hasil pengujian">
+          <table class="wide"><caption>Contoh hasil pada aplikasi peminjaman fiktif</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Versi / acuan</th><th scope="col">Masukan</th><th scope="col">Harapan</th><th scope="col">Aktual</th><th scope="col">Status</th><th scope="col">Bukti</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">BB-06</th><td>A · PIN-04</td><td>Stok 10, 6 alat, 2 hari</td><td>Perlu persetujuan</td><td>Langsung diproses</td><td>Gagal</td><td>Log rilis A</td></tr>
+              <tr><th scope="row">BB-06 ulang</th><td>B · PIN-04</td><td>Stok 10, 6 alat, 2 hari</td><td>Perlu persetujuan</td><td>Perlu persetujuan</td><td>Lulus</td><td>Log rilis B</td></tr>
+              <tr><th scope="row">WB-P2</th><td>B · D5 Ya dan D6 Tidak</td><td>Stok 10, 6 alat, 2 hari</td><td>Perlu persetujuan, via A1</td><td>Perlu persetujuan, via A1</td><td>Lulus</td><td>Jejak fungsi P2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details><summary>Contoh redaksi hasil</summary><p>“Pada rilis A, kasus BB-06 menghasilkan ‘Langsung diproses’ untuk 6 alat selama 2 hari. PIN-04 mensyaratkan persetujuan untuk jumlah tersebut. Uji ulang pada rilis B menghasilkan ‘Perlu persetujuan’. Pada stok 10, ketujuh jalur dasar rilis B melewati 21 dari 21 sisi graf fungsi keputusan peminjaman.”</p><p>Tuliskan hasil proyek Anda sendiri dengan ID, versi, dan bukti yang sesuai.</p></details>
+      <p>Untuk mendokumentasikan tugas akhir, catat aturan fitur, hasil black-box, graf dan hasil white-box, serta bukti eksekusi pada aplikasi Anda.</p>
+      <a class="action primary" href="#lembar">Buka lembar kerja tugas akhir</a>
+    </section>
+
+    <section class="panel" id="lembar" data-label="Lembar kerja dan referensi" data-chapter="3" tabindex="-1" hidden>
+      <h2>Lembar kerja pengujian</h2>
+      <p id="worksheetHint">Isi nama aplikasi dan fitur yang diuji, lalu tambahkan satu baris untuk setiap kasus. Catat hasil aktual setelah menjalankan uji dan sertakan log atau tangkapan layar sebagai bukti. Unduh lembar sebelum memuat ulang atau menutup halaman.</p>
+      <label for="worksheet">Catatan aplikasi tugas akhir</label>
+      <textarea id="worksheet" rows="19" spellcheck="false">PENGUJIAN APLIKASI TUGAS AKHIR
+Nama aplikasi yang sudah dibuat:
+Fitur yang sudah tersedia dan akan diuji:
+Versi aplikasi, lingkungan, tanggal:
+Fungsi yang diperiksa dan data awal:
+Sumber aturan atau spesifikasi:
+
+BLACK-BOX
+ID | Kebutuhan | Teknik / batas | Data & langkah | Harapan | Aktual | Status | Bukti
+   |           |                |                |         |        |        |
+
+WHITE-BOX
+Kode atau tautan kode versi uji:
+CFG dan rumus V(G), simpul, sisi:
+ID | Jalur rencana | Data & langkah | Harapan | Hasil dan jalur aktual | Status | Bukti
+   |               |                |         |                        |        |
+Cakupan [nama metrik, pembilang/penyebut, persen, ruang lingkup]:
+Jalur yang belum diuji atau tak bisa dicapai, beserta alasannya:
+
+CACAT DAN UJI ULANG
+ID | Langkah reproduksi | Temuan | Versi koreksi | Hasil uji ulang | Bukti
+   |                    |        |               |                 |
+Simpulan sesuai lingkup pengujian:</textarea>
+      <div class="controls"><button type="button" id="worksheetDownload" class="primary">Unduh lembar .txt</button><button type="button" id="worksheetPrint">Cetak lembar</button></div>
+      <pre class="print-only" id="worksheetPaper"></pre>
+      <details><summary>Referensi teknik</summary><ul>
+        <li><a target="_blank" rel="noopener" href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">ISTQB CTFL v4.0.1, §4.1–4.3 dan §5.2</a> · Teknik black-box dan white-box, cakupan, serta prioritas uji berdasarkan risiko.</li>
+        <li><a target="_blank" rel="noopener" href="https://csrc.nist.gov/glossary/term/white_box_testing">Glosarium NIST untuk White Box Testing</a> · Padanan istilah glass-box.</li>
+        <li><a target="_blank" rel="noopener" href="https://doi.org/10.6028/NIST.SP.500-235">NIST SP 500-235, §2, §5–6</a> — graf alur kontrol, kompleksitas siklomatik, dan cara memilih basis path.</li>
+      </ul></details>
+    </section>
+
+    <nav class="page-nav" aria-label="Pindah halaman">
+      <button id="prev" type="button">❮ Sebelumnya</button>
+      <button id="next" type="button">Berikutnya ❯</button>
+    </nav>
+  </main>
+</div>
+<button id="edgePrev" class="edge-page" type="button" aria-label="Halaman sebelumnya" hidden><span class="arrow" aria-hidden="true">❮</span><small class="label">Sebelumnya</small></button>
+<button id="edgeNext" class="edge-page" type="button" aria-label="Halaman berikutnya" hidden><span class="arrow" aria-hidden="true">❯</span><small class="label">Berikutnya</small></button>
+<div id="termHelp" class="term-help" role="dialog" aria-labelledby="termHelpTitle" popover="manual" hidden>
+  <div class="term-help-head"><h2 id="termHelpTitle"></h2><button id="termHelpClose" type="button" aria-label="Tutup penjelasan istilah">Tutup ✕</button></div>
+  <p id="termHelpBrief"></p>
+  <p id="termHelpState" class="term-help-state"></p>
+  <div class="term-help-actions"><button id="termHelpExampleButton" type="button" aria-expanded="false">Contoh</button><a id="termHelpMore" href="#">Lihat bahasan lengkap →</a></div>
+  <p id="termHelpExample" hidden></p>
+</div>
+<script id="termHelpData" type="application/json"></script>
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const panels = [...document.querySelectorAll('.panel')];
+const chapters = ['Mulai', 'Black-box', 'White-box', 'Tugas akhir'];
+const mobileLayout = matchMedia('(max-width: 660px)');
+let activePanel = -1;
+let previousPanels = [];
+let traceTimer = null;
+
+// The test harness records a node and passes its original value through unchanged.
+function nilaiPeminjaman(jumlah, hari, stok, ambangJumlah = 6, rekam = (id, nilai) => nilai) {
+  if (rekam('D1', jumlah < 1)) return rekam('R1', 'JUMLAH_MIN');
+  if (rekam('D2', jumlah > stok)) return rekam('R2', 'STOK');
+  if (rekam('D3', hari < 1)) return rekam('R3', 'HARI_MIN');
+  if (rekam('D4', hari > 7)) return rekam('R4', 'HARI_MAX');
+
+  let keputusan = rekam('A0', 'LANGSUNG');
+  if (rekam('D5', jumlah >= ambangJumlah)) keputusan = rekam('A1', 'PERSETUJUAN');
+  if (rekam('D6', hari >= 4)) keputusan = rekam('A2', 'PERSETUJUAN');
+  return rekam('R5', keputusan);
+}
+
+const messages = {
+  BILANGAN: 'Isi jumlah dan durasi dengan bilangan bulat',
+  JUMLAH_MIN: 'Jumlah minimal 1 alat',
+  STOK: 'Stok tidak cukup',
+  HARI_MIN: 'Durasi minimal 1 hari',
+  HARI_MAX: 'Durasi maksimal 7 hari',
+  LANGSUNG: 'Langsung diproses',
+  PERSETUJUAN: 'Perlu persetujuan',
+};
+
+const helpTerms = {
+  oracle: { title: 'Hasil yang diharapkan', brief: 'Keluaran yang semestinya diberikan aplikasi berdasarkan aturan. Tentukan sebelum menjalankan kasus.', example: 'Untuk 6 alat selama 2 hari, aturan PIN-04 meminta persetujuan.', target: 'kasus' },
+  partisi: { title: 'Partisi ekuivalensi · Equivalence Partitioning (EP)', brief: 'Kelompok nilai yang diperkirakan berperilaku serupa untuk satu aturan. Pilih contoh dari tiap kelompok yang relevan.', example: 'Untuk stok 10 dan durasi 2, jumlah 6–10 sama-sama memerlukan persetujuan.' },
+  batas: { title: 'Analisis nilai batas · Boundary Value Analysis (BVA)', brief: 'Teknik untuk menguji nilai di sekitar peralihan aturan pada masukan yang berurutan.', example: 'Bandingkan 5 dan 6 alat pada durasi yang sama.' },
+  keputusan: { title: 'Tabel keputusan · Decision Table Testing', brief: 'Tabel yang memasangkan kombinasi kondisi dengan hasil yang harus diberikan aplikasi.', example: 'Untuk 6 alat selama 2 hari, kondisi jumlah menjawab Ya dan kondisi durasi menjawab Tidak. PIN-04 tetap meminta persetujuan.' },
+  cfg: { title: 'Graf alur kontrol · Control Flow Graph (CFG)', brief: 'Peta langkah kode dan panah yang menunjukkan urutan eksekusi, termasuk pilihan Ya dan Tidak.', example: 'Jika D1 bernilai Ya, fungsi mengembalikan R1 dan selesai.' },
+  vg: { title: 'Kompleksitas siklomatik · Cyclomatic Complexity', brief: 'Ukuran struktur keputusan dalam kode. Pada contoh ini, nilainya menunjukkan banyaknya jalur yang diperlukan dalam satu basis graf.', example: 'Graf ini punya 21 sisi dan 16 simpul, sehingga V(G) = 7.' },
+  basis: { title: 'Basis jalur · Basis Path', brief: 'Kumpulan jalur independen yang menjadi dasar pengujian struktur graf. Pada contoh ini, setiap jalur yang dipilih menambah sisi yang belum dilewati oleh jalur sebelumnya.', example: 'P2 memperkenalkan D5 Ya dan A1 setelah P1 dijalankan.' },
+};
+
+const graphNodes = [
+  ['S', 245, 32, 146, 'Masuk', 'endpoint'],
+  ['D1', 245, 100, 225, 'D1 · Jumlah < 1?', 'decision'],
+  ['R1', 542, 100, 229, 'R1 · Jumlah di bawah 1', 'return'],
+  ['D2', 245, 177, 225, 'D2 · Jumlah > stok?', 'decision'],
+  ['R2', 542, 177, 229, 'R2 · Stok tidak cukup', 'return'],
+  ['D3', 245, 254, 225, 'D3 · Hari < 1?', 'decision'],
+  ['R3', 542, 254, 229, 'R3 · Durasi di bawah 1', 'return'],
+  ['D4', 245, 331, 225, 'D4 · Hari > 7?', 'decision'],
+  ['R4', 542, 331, 229, 'R4 · Durasi di atas 7', 'return'],
+  ['A0', 245, 411, 225, 'A0 · Langsung diproses', 'assignment'],
+  ['D5', 245, 489, 225, 'D5 · Jumlah ≥ 6?', 'decision'],
+  ['A1', 542, 489, 229, 'A1 · Perlu persetujuan', 'assignment'],
+  ['D6', 245, 604, 225, 'D6 · Hari ≥ 4?', 'decision'],
+  ['A2', 542, 604, 229, 'A2 · Perlu persetujuan', 'assignment'],
+  ['R5', 245, 738, 225, 'R5 · Kembalikan keputusan', 'return'],
+  ['T', 722, 738, 128, 'Keluar', 'endpoint'],
+];
+
+const nodeNumbers = new Map(graphNodes.map(([id], index) => [id, index + 1]));
+const numberedPath = ids => ids.map(id => nodeNumbers.get(id)).join(' → ');
+
+const graphEdges = [
+  ['S', 'D1', 'M245 54 V78'],
+  ['D1', 'R1', 'M358 100 H427', 'Ya', 381, 91],
+  ['D1', 'D2', 'M245 122 V155', 'Tidak', 256, 144],
+  ['D2', 'R2', 'M358 177 H427', 'Ya', 381, 168],
+  ['D2', 'D3', 'M245 199 V232', 'Tidak', 256, 221],
+  ['D3', 'R3', 'M358 254 H427', 'Ya', 381, 245],
+  ['D3', 'D4', 'M245 276 V309', 'Tidak', 256, 298],
+  ['D4', 'R4', 'M358 331 H427', 'Ya', 381, 322],
+  ['D4', 'A0', 'M245 353 V389', 'Tidak', 256, 374],
+  ['R1', 'T', 'M657 100 H764 V716'],
+  ['R2', 'T', 'M657 177 H736 V716'],
+  ['R3', 'T', 'M657 254 H708 V716'],
+  ['R4', 'T', 'M657 331 H680 V716'],
+  ['A0', 'D5', 'M245 433 V467'],
+  ['D5', 'A1', 'M358 489 H427', 'Ya', 381, 480],
+  ['D5', 'D6', 'M245 511 V582', 'Tidak', 256, 548],
+  ['A1', 'D6', 'M542 511 V555 H310 V582'],
+  ['D6', 'A2', 'M358 604 H427', 'Ya', 381, 595],
+  ['D6', 'R5', 'M245 626 V716', 'Tidak', 256, 665],
+  ['A2', 'R5', 'M542 626 V681 H310 V716'],
+  ['R5', 'T', 'M358 738 H658'],
+];
+
+const svgNode = (tag, attrs, text = '') => {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+  if (text) element.textContent = text;
+  return element;
+};
+
+function drawGraph(container) {
+  const name = container.id;
+  const svg = svgNode('svg', { class: 'cfg', viewBox: '104 0 696 776', role: 'img', 'aria-labelledby': name + 'Title' });
+  svg.append(svgNode('title', { id: name + 'Title' }, 'Graf alur kontrol fungsi peminjaman dengan simpul bernomor 1 sampai 16 dan 21 panah'));
+  const defs = svgNode('defs', {});
+  for (const [key, fill] of [['normal', '#625e78'], ['active', '#a45d06']]) {
+    const marker = svgNode('marker', { id: name + '-' + key, viewBox: '0 0 10 10', refX: '9.6', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto' });
+    marker.append(svgNode('path', { d: 'M0 0 L10 5 L0 10 Z', fill }));
+    defs.append(marker);
+  }
+  svg.append(defs);
+  for (const [from, to, d, label, x, y] of graphEdges) {
+    svg.append(svgNode('path', { class: 'edge', 'data-edge': from + '>' + to, d, 'marker-end': 'url(#' + name + '-normal)' }));
+    if (label) svg.append(svgNode('text', { class: 'edge-label', x, y }, label));
+  }
+  for (const [id, x, y, w, label, kind] of graphNodes) {
+    const group = svgNode('g', { class: 'node', 'data-node': id, 'data-kind': kind });
+    group.append(svgNode('rect', { x: x - w / 2, y: y - 22, width: w, height: 44, rx: kind === 'endpoint' ? 20 : 8 }));
+    group.append(svgNode('text', { x, y: y - 7, class: 'node-number' }, String(nodeNumbers.get(id))));
+    group.append(svgNode('text', { x, y: y + 9 }, label));
+    svg.append(group);
+  }
+  container.append(svg);
+}
+
+const validationPrefix = ['S', 'D1', 'D2', 'D3', 'D4', 'A0', 'D5'];
+const plans = [
+  { n: 2, d: 2, expected: 'LANGSUNG', path: [...validationPrefix, 'D6', 'R5', 'T'] },
+  { n: 6, d: 2, expected: 'PERSETUJUAN', path: [...validationPrefix, 'A1', 'D6', 'R5', 'T'] },
+  { n: 2, d: 4, expected: 'PERSETUJUAN', path: [...validationPrefix, 'D6', 'A2', 'R5', 'T'] },
+  { n: 0, d: 2, expected: 'JUMLAH_MIN', path: ['S', 'D1', 'R1', 'T'] },
+  { n: 11, d: 2, expected: 'STOK', path: ['S', 'D1', 'D2', 'R2', 'T'] },
+  { n: 2, d: 0, expected: 'HARI_MIN', path: ['S', 'D1', 'D2', 'D3', 'R3', 'T'] },
+  { n: 2, d: 8, expected: 'HARI_MAX', path: ['S', 'D1', 'D2', 'D3', 'D4', 'R4', 'T'] },
+  { n: 6, d: 4, expected: 'PERSETUJUAN', path: [...validationPrefix, 'A1', 'D6', 'A2', 'R5', 'T'] },
+];
+const nodeInfo = new Map(graphNodes.map(node => [node[0], node[4]]));
+const edgesById = new Set(graphEdges.map(([from, to]) => from + '>' + to));
+const blackRuns = [];
+const whiteRuns = new Map([[10, []], [5, []]]);
+let preparedPlan = null;
+let currentRun = null;
+let stepIndex = 0;
+
+function currentStock() {
+  return Number(byId('whiteStock').value);
+}
+
+function stopTrace() {
+  clearInterval(traceTimer);
+  traceTimer = null;
+  byId('tracePlay').textContent = 'Putar jejak';
+}
+
+function setMenu(visible) {
+  document.body.classList.toggle('menu-hidden', !visible);
+  byId('menu').setAttribute('aria-expanded', String(visible));
+}
+
+function showPanel(index, updateHash = true, remember = true, focus = true) {
+  if (index < 0 || index >= panels.length) return;
+  const prior = activePanel;
+  const panel = panels[index];
+  if (prior >= 0 && index !== prior && remember) previousPanels.push(prior);
+  if (index !== prior) stopTrace();
+  activePanel = index;
+  for (const [i, item] of panels.entries()) item.hidden = i !== index;
+  for (const link of byId('toc').querySelectorAll('a')) {
+    if (link.hash === '#' + panel.id) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  const chapter = Number(panel.dataset.chapter);
+  byId('location').textContent = 'Panduan mandiri · ' + (chapter ? 'Bab ' + chapter + ' · ' + chapters[chapter] : panel.dataset.label);
+  byId('pageNumber').textContent = (index + 1) + ' / ' + panels.length;
+  byId('prev').disabled = index === 0;
+  byId('next').disabled = index === panels.length - 1;
+  byId('back').disabled = previousPanels.length === 0;
+  if (updateHash && location.hash !== '#' + panel.id) history.pushState(null, '', '#' + panel.id);
+  if (mobileLayout.matches && index !== prior) setMenu(false);
+  if (index !== prior) {
+    window.scrollTo(0, 0);
+    if (focus) panel.focus({ preventScroll: true });
+  }
+}
+
+function sectionIndex(hash) {
+  return panels.findIndex(panel => '#' + panel.id === hash);
+}
+
+function jump(id) {
+  showPanel(sectionIndex('#' + id));
+}
+
+function appendCell(row, value, heading = false) {
+  const cell = document.createElement(heading ? 'th' : 'td');
+  if (heading) cell.scope = 'row';
+  if (value instanceof Node) cell.append(value);
+  else cell.textContent = String(value);
+  row.append(cell);
+  return cell;
+}
+
+function emptyJournal(body, columns) {
+  const cell = body.insertRow().insertCell();
+  cell.colSpan = columns;
+  cell.textContent = 'Belum ada eksekusi.';
+}
+
+function makeButton(label, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function fillOptions(element, includeFormatError) {
+  element.append(new Option('Pilih hasil…', ''));
+  for (const [key, label] of Object.entries(messages)) {
+    if (key !== 'BILANGAN' || includeFormatError) element.append(new Option(label, key));
+  }
+}
+
+function setResult(element, text, good) {
+  element.textContent = text;
+  element.classList.toggle('passed', good === true);
+  element.classList.toggle('failed', good === false);
+}
+
+function parseInteger(text) {
+  const clean = text.trim();
+  if (!/^[+-]?\d+$/.test(clean)) return null;
+  const parsed = Number(clean);
+  return Number.isSafeInteger(parsed) ? parsed : null;
+}
+
+function prepareBlack(n, d) {
+  byId('blackQuantity').value = String(n);
+  byId('blackDays').value = String(d);
+  byId('blackExpected').value = '';
+  setResult(byId('blackResult'), 'Kasus disiapkan. Pilih hasil yang diharapkan sebelum menjalankan.');
+  jump('uji-black-box');
+  byId('blackExpected').focus();
+}
+
+const traceKey = trace => trace.map(step => step.id).join('>');
+const traceEdges = trace => trace.slice(1).map((step, index) => trace[index].id + '>' + step.id);
+const pct = (count, total) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(100 * count / total) + '%';
+
+function showStep() {
+  const graph = byId('liveGraph');
+  const currentTrace = currentRun?.trace ?? [];
+  const path = currentTrace.slice(0, stepIndex + 1);
+  const nodes = new Set(path.map(step => step.id));
+  const edges = new Set(traceEdges(path));
+  const current = path.at(-1);
+  for (const node of graph.querySelectorAll('[data-node]')) {
+    node.classList.toggle('visited', nodes.has(node.dataset.node));
+    node.classList.toggle('current', current?.id === node.dataset.node);
+  }
+  for (const line of graph.querySelectorAll('[data-edge]')) {
+    const reached = edges.has(line.dataset.edge);
+    line.classList.toggle('active', reached);
+    line.setAttribute('marker-end', 'url(#liveGraph-' + (reached ? 'active' : 'normal') + ')');
+  }
+  byId('traceStart').disabled = !current || stepIndex === 0;
+  byId('traceStep').disabled = !current || stepIndex >= currentTrace.length - 1;
+  byId('tracePlay').disabled = !current;
+  byId('pathText').textContent = current
+    ? numberedPath(currentTrace.map(step => step.id))
+    : 'Jalankan kasus untuk melihat urutan simpul.';
+  if (!current) {
+    byId('stepText').textContent = 'Penanda terang mengikuti langkah yang sedang dilihat.';
+    return;
+  }
+  const decision = typeof current.value === 'boolean' ? ' · ' + (current.value ? 'Ya' : 'Tidak') : '';
+  byId('stepText').textContent = 'Langkah ' + (stepIndex + 1) + ' / ' + currentTrace.length + ' · Simpul ' + nodeNumbers.get(current.id) + ' · ' + nodeInfo.get(current.id) + decision;
+}
+
+function viewTrace(run, atStart = false) {
+  stopTrace();
+  currentRun = run;
+  stepIndex = run && !atStart ? run.trace.length - 1 : 0;
+  byId('traceMeta').textContent = run
+    ? run.label + ' · ' + run.n + ' alat, ' + run.d + ' hari, stok ' + currentStock() + ' · ' + messages[run.actual]
+    : '';
+  showStep();
+}
+
+function prepareWhite(n, d, stock, expected, planIndex = null) {
+  byId('whiteQuantity').value = String(n);
+  byId('whiteDays').value = String(d);
+  if (currentStock() !== stock) {
+    byId('whiteStock').value = String(stock);
+    changeStock();
+  }
+  byId('whiteExpected').value = expected;
+  preparedPlan = planIndex;
+  setResult(byId('whiteResult'), 'Kasus disiapkan. Jalankan untuk melihat hasil aktual dan jalurnya.');
+  jump('uji-white-box');
+  byId('whiteForm').querySelector('[type=submit]').focus();
+}
+
+function runWhite(n, d, stock, expected, planIndex = null) {
+  const trace = [{ id: 'S' }];
+  const actual = nilaiPeminjaman(n, d, stock, 6, (id, value) => {
+    trace.push({ id, value });
+    return value;
+  });
+  trace.push({ id: 'T' });
+  const plan = planIndex === null ? null : plans[planIndex];
+  const pathAgrees = !plan || traceKey(trace) === plan.path.join('>');
+  const matches = actual === expected && pathAgrees;
+  const runs = whiteRuns.get(stock);
+  const label = plan ? 'P' + (planIndex + 1) : 'WB-' + (runs.length + 1);
+  const run = { label, n, d, expected, actual, matches, pathAgrees, plan: Boolean(plan), trace };
+  runs.push(run);
+  return run;
+}
+
+function whiteRunStatus(run) {
+  if (run.matches) return run.plan ? 'Lulus · hasil dan jalur' : 'Lulus · hasil';
+
+  const differences = [];
+  if (run.actual !== run.expected) differences.push('hasil');
+  if (!run.pathAgrees) differences.push('jalur');
+  return 'Gagal · ' + differences.join(' dan ') + ' berbeda';
+}
+
+function updateWhiteJournal() {
+  const stock = currentStock();
+  const runs = whiteRuns.get(stock);
+  const visitedEdges = new Set(runs.flatMap(run => traceEdges(run.trace)));
+  const executed = [...visitedEdges].filter(edge => edgesById.has(edge)).length;
+  byId('whiteLogCaption').textContent = 'Catatan eksekusi white-box · stok ' + stock;
+  byId('stockFiveLimit').hidden = stock !== 5;
+  byId('edgeCount').textContent = executed + ' / ' + graphEdges.length;
+  byId('edgePct').textContent = pct(executed, graphEdges.length);
+  byId('pathCount').textContent = new Set(runs.map(run => traceKey(run.trace))).size;
+  byId('whiteDownload').disabled = !runs.length;
+  byId('runBasis').disabled = stock !== 10;
+  byId('runP8').disabled = stock !== 10;
+  const body = byId('whiteLog');
+  body.replaceChildren();
+  if (!runs.length) emptyJournal(body, 6);
+  for (const run of runs) {
+    const row = body.insertRow();
+    appendCell(row, run.label, true);
+    appendCell(row, run.n + ' / ' + run.d);
+    appendCell(row, messages[run.expected]);
+    appendCell(row, messages[run.actual]);
+    appendCell(row, whiteRunStatus(run)).className = run.matches ? 'passed' : 'failed';
+    appendCell(row, makeButton('Lihat jejak ' + run.label, () => {
+      viewTrace(run);
+      byId('liveGraph').scrollIntoView({ block: 'center' });
+    }));
+  }
+}
+
+function changeStock() {
+  preparedPlan = null;
+  viewTrace(null);
+  updateWhiteJournal();
+  setResult(byId('whiteResult'), 'Stok ' + currentStock() + ' dipilih. Ringkasan hanya menghitung kasus pada stok ini.');
+}
+
+function downloadText(name, body) {
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([body], { type: 'text/plain;charset=utf-8' }));
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const boundaryGroups = [
+  ['Jumlah alat · durasi tetap 2 hari', [
+    [0, 1, 'Jumlah minimum'], [5, 6, 'Ambang persetujuan'], [10, 11, 'Batas stok'],
+  ]],
+  ['Durasi · jumlah tetap 2 alat', [
+    [0, 1, 'Durasi minimum'], [3, 4, 'Ambang persetujuan'], [7, 8, 'Durasi maksimum'],
+  ]],
+];
+for (const [axis, [title, cases]] of boundaryGroups.entries()) {
+  const card = document.createElement('article');
+  card.className = 'card';
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  card.append(heading);
+  for (const [left, right, label] of cases) {
+    const group = document.createElement('div');
+    group.className = 'controls';
+    const tag = document.createElement('span');
+    tag.textContent = label;
+    group.append(tag);
+    for (const value of [left, right]) {
+      const unit = axis === 0 ? ' alat' : ' hari';
+      const button = makeButton(value + unit, () => axis === 0 ? prepareBlack(value, 2) : prepareBlack(2, value));
+      group.append(button);
+    }
+    card.append(group);
+  }
+  byId('boundaryCards').append(card);
+}
+
+fillOptions(byId('blackExpected'), true);
+fillOptions(byId('whiteExpected'), false);
+for (const button of document.querySelectorAll('[data-black-case]')) {
+  button.addEventListener('click', () => prepareBlack(...button.dataset.blackCase.split(',')));
+}
+for (const input of ['blackRelease', 'blackQuantity', 'blackDays', 'blackExpected']) {
+  byId(input).addEventListener('input', () => setResult(byId('blackResult'), 'Jalankan untuk menguji masukan sekarang.'));
+}
+byId('blackForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const release = byId('blackRelease').value;
+  const rawQuantity = byId('blackQuantity').value;
+  const rawDays = byId('blackDays').value;
+  const n = parseInteger(rawQuantity);
+  const d = parseInteger(rawDays);
+  const expected = byId('blackExpected').value;
+  const actual = n === null || d === null ? 'BILANGAN' : nilaiPeminjaman(n, d, 10, release === 'A' ? 7 : 6);
+  const matches = expected === actual;
+  const result = matches ? 'Lulus' : 'Gagal';
+  const label = 'BB-' + String(blackRuns.length + 1).padStart(2, '0');
+  blackRuns.push({ label, release, rawQuantity, rawDays, expected, actual, matches });
+  const body = byId('blackLog');
+  if (blackRuns.length === 1) body.replaceChildren();
+  const row = body.insertRow();
+  appendCell(row, label, true);
+  appendCell(row, release);
+  appendCell(row, JSON.stringify(rawQuantity) + ' / ' + JSON.stringify(rawDays));
+  appendCell(row, messages[expected]);
+  appendCell(row, messages[actual]);
+  appendCell(row, result).className = matches ? 'passed' : 'failed';
+  setResult(byId('blackResult'), result + ' · hasil aktual: ' + messages[actual] + '. Harapan: ' + messages[expected] + '.', matches);
+  byId('blackDownload').disabled = false;
+});
+
+byId('blackDownload').addEventListener('click', () => {
+  const lines = blackRuns.map(run => [
+    run.label, 'Rilis ' + run.release, 'jumlah ' + JSON.stringify(run.rawQuantity), 'hari ' + JSON.stringify(run.rawDays),
+    'harapan ' + messages[run.expected], 'aktual ' + messages[run.actual], run.matches ? 'Lulus' : 'Gagal',
+  ].join(' | '));
+  downloadText('log_latihan_black_box.txt', ['LATIHAN FIKTIF · BLACK-BOX · STOK 10', '', ...lines].join('\n'));
+});
+
+byId('functionSource').textContent = nilaiPeminjaman.toString();
+byId('copyCode').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(nilaiPeminjaman.toString());
+    byId('copyResult').textContent = 'Kode fungsi disalin.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(byId('functionSource'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    byId('copyResult').textContent = 'Kode dipilih. Tekan Ctrl+C untuk menyalin.';
+  }
+});
+
+drawGraph(byId('staticGraph'));
+drawGraph(byId('planGraph'));
+drawGraph(byId('liveGraph'));
+byId('p4NumberedPath').textContent = numberedPath(plans[3].path);
+const coveredPlanEdges = new Set();
+for (const [index, plan] of plans.entries()) {
+  const newEdges = [];
+  for (let step = 1; step < plan.path.length; step += 1) {
+    const pair = plan.path.slice(step - 1, step + 1);
+    const edge = pair.join('>');
+    if (coveredPlanEdges.has(edge)) continue;
+    coveredPlanEdges.add(edge);
+    newEdges.push(numberedPath(pair));
+  }
+  const row = byId('whitePlan').insertRow();
+  appendCell(row, 'P' + (index + 1), true);
+  appendCell(row, numberedPath(plan.path)).className = 'planned-path';
+  appendCell(row, plan.n + ' / ' + plan.d);
+  const edgeSummary = index === 0 ? 'Jalur awal' : newEdges.join(', ') || 'Sudah tercakup';
+  appendCell(row, edgeSummary);
+  appendCell(row, messages[plan.expected]);
+  appendCell(row, makeButton('Siapkan P' + (index + 1), () => prepareWhite(plan.n, plan.d, 10, plan.expected, index)));
+}
+byId('prepareLowStock').addEventListener('click', () => prepareWhite(6, 2, 5, 'STOK'));
+byId('whiteStock').addEventListener('change', changeStock);
+for (const id of ['whiteQuantity', 'whiteDays', 'whiteExpected']) {
+  byId(id).addEventListener('input', () => {
+    preparedPlan = null;
+    setResult(byId('whiteResult'), 'Data uji sudah diubah. Jalankan kembali untuk melihat hasilnya.');
+  });
+}
+byId('whiteForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const n = byId('whiteQuantity').valueAsNumber;
+  const d = byId('whiteDays').valueAsNumber;
+  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d)) {
+    setResult(byId('whiteResult'), 'Isi jumlah dan durasi dengan bilangan bulat yang dapat dihitung dengan tepat.', false);
+    return;
+  }
+  const run = runWhite(n, d, currentStock(), byId('whiteExpected').value, preparedPlan);
+  updateWhiteJournal();
+  viewTrace(run);
+  setResult(byId('whiteResult'), whiteRunStatus(run) + ' · ' + messages[run.actual] + '.', run.matches);
+});
+byId('runBasis').addEventListener('click', () => {
+  if (currentStock() !== 10) return;
+  const suite = plans.slice(0, 7).map((plan, index) => runWhite(plan.n, plan.d, 10, plan.expected, index));
+  updateWhiteJournal();
+  viewTrace(suite[0]);
+  const count = suite.filter(run => run.matches).length;
+  setResult(byId('whiteResult'), count + ' dari 7 kasus dasar lulus pada hasil dan jalur. Graf menampilkan P1. Untuk membuka jejak lain, klik Lihat jejak pada tabel log.', count === 7);
+});
+byId('runP8').addEventListener('click', () => {
+  if (currentStock() !== 10) return;
+  const plan = plans[7];
+  const run = runWhite(plan.n, plan.d, 10, plan.expected, 7);
+  updateWhiteJournal();
+  viewTrace(run);
+  setResult(byId('whiteResult'), 'P8 · ' + whiteRunStatus(run) + ' · ' + messages[run.actual] + '.', run.matches);
+});
+byId('traceStart').addEventListener('click', () => viewTrace(currentRun, true));
+byId('traceStep').addEventListener('click', () => {
+  stopTrace();
+  stepIndex += 1;
+  showStep();
+});
+byId('tracePlay').addEventListener('click', () => {
+  if (traceTimer !== null) {
+    stopTrace();
+    return;
+  }
+  const currentTrace = currentRun.trace;
+  if (stepIndex === currentTrace.length - 1) stepIndex = 0;
+  byId('tracePlay').textContent = 'Jeda jejak';
+  showStep();
+  traceTimer = setInterval(() => {
+    stepIndex += 1;
+    showStep();
+    if (stepIndex >= currentTrace.length - 1) stopTrace();
+  }, 720);
+});
+byId('whiteDownload').addEventListener('click', () => {
+  const stock = currentStock();
+  const lines = whiteRuns.get(stock).map(run => [
+    run.label, 'jumlah ' + run.n, 'hari ' + run.d, 'harapan ' + messages[run.expected], 'aktual ' + messages[run.actual],
+    whiteRunStatus(run),
+    'jejak ' + run.trace.map(step => step.id + (typeof step.value === 'boolean' ? (step.value ? ' Ya' : ' Tidak') : '')).join(' → '),
+    'urutan simpul ' + numberedPath(run.trace.map(step => step.id)),
+  ].join(' | '));
+  downloadText('log_latihan_white_box_stok_' + stock + '.txt', [
+    'LATIHAN FIKTIF · WHITE-BOX · STOK ' + stock, 'Fungsi nilaiPeminjaman · V(G) = 7',
+    'Sisi CFG ' + byId('edgeCount').textContent + ' (' + byId('edgePct').textContent + ')',
+    'Jalur lengkap berbeda ' + byId('pathCount').textContent, '', ...lines,
+  ].join('\n'));
+});
+
+byId('worksheetDownload').addEventListener('click', () => downloadText('lembar_uji_tugas_akhir.txt', byId('worksheet').value));
+byId('worksheetPrint').addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', () => {
+  if (panels[activePanel]?.id === 'lembar') {
+    byId('worksheetPaper').textContent = byId('worksheet').value;
+    document.body.classList.add('print-worksheet');
+  }
+});
+window.addEventListener('afterprint', () => document.body.classList.remove('print-worksheet'));
+
+let lastChapter = -1;
+for (const panel of panels) {
+  const chapter = Number(panel.dataset.chapter);
+  if (chapter !== lastChapter) {
+    if (chapter) {
+      const group = document.createElement('p');
+      group.className = 'side-group';
+      group.textContent = 'Bab ' + chapter + ' · ' + chapters[chapter];
+      byId('toc').append(group);
+    }
+    lastChapter = chapter;
+  }
+  const link = document.createElement('a');
+  link.href = '#' + panel.id;
+  link.textContent = panel.dataset.label;
+  byId('toc').append(link);
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const index = sectionIndex(link.hash);
+  if (index < 0) return;
+  event.preventDefault();
+  showPanel(index);
+});
+byId('menu').addEventListener('click', () => setMenu(document.body.classList.contains('menu-hidden')));
+byId('back').addEventListener('click', () => {
+  if (previousPanels.length) showPanel(previousPanels.pop(), true, false);
+});
+byId('prev').addEventListener('click', () => showPanel(activePanel - 1));
+byId('next').addEventListener('click', () => showPanel(activePanel + 1));
+window.addEventListener('hashchange', () => {
+  const index = sectionIndex(location.hash);
+  showPanel(Math.max(index, 0), false, true);
+});
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey ||
+      event.target.closest?.('input,select,textarea,button,a,summary,[contenteditable],.scroll-frame,#termHelp')) return;
+  if (event.key === 'ArrowLeft') showPanel(activePanel - 1);
+  else if (event.key === 'ArrowRight') showPanel(activePanel + 1);
+  else return;
+  event.preventDefault();
+});
+mobileLayout.addEventListener('change', event => setMenu(!event.matches));
+setMenu(!mobileLayout.matches);
+updateWhiteJournal();
+showPanel(Math.max(sectionIndex(location.hash), 0), false, false, false);
+byId('termHelpData').textContent = JSON.stringify(helpTerms);
+</script>
+<script>
+/* One nonmodal explanation box. Definitions and trigger placement belong to the lesson. */
+(()=>{'use strict';
+const pop=document.getElementById('termHelp'),data=document.getElementById('termHelpData');
+if(!pop||!data)return;
+const terms=JSON.parse(data.textContent),triggers=[...document.querySelectorAll('[data-help-term]')];
+const title=document.getElementById('termHelpTitle'),brief=document.getElementById('termHelpBrief');
+const state=document.getElementById('termHelpState'),example=document.getElementById('termHelpExample');
+const exampleButton=document.getElementById('termHelpExampleButton'),more=document.getElementById('termHelpMore');
+const native=typeof pop.showPopover==='function';
+let anchor=null,pinned=false,hoverTimer=null,hideTimer=null,suppressFocus=false;
+const visible=()=>!pop.hidden;
+function cancelTimers(){clearTimeout(hoverTimer);clearTimeout(hideTimer)}
+function close(restoreFocus=false){
+ cancelTimers();const previous=anchor;
+ if(anchor)anchor.setAttribute('aria-expanded','false');
+ if(native&&pop.matches(':popover-open'))pop.hidePopover();
+ pop.hidden=true;anchor=null;pinned=false;pop.dataset.pinned='false';
+ if(restoreFocus&&previous?.isConnected){suppressFocus=true;previous.focus({preventScroll:true});queueMicrotask(()=>{suppressFocus=false})}
+}
+function place(){
+ if(!visible()||!anchor)return;
+ const r=anchor.getBoundingClientRect(),gap=12;
+ if(anchor.closest('.panel')?.hidden||r.bottom<0||r.top>innerHeight){close();return}
+ const b=pop.getBoundingClientRect(),left=Math.max(gap,Math.min(r.left,innerWidth-b.width-gap));
+ let top=r.bottom+8;
+ if(top+b.height>innerHeight-gap)top=r.top-b.height-8;
+ top=Math.max(gap,Math.min(top,innerHeight-b.height-gap));
+ pop.style.left=left+'px';pop.style.top=top+'px';
+}
+function show(button,pin=false){
+ const entry=terms[button.dataset.helpTerm];if(!entry||button.closest('.panel')?.hidden)return;
+ cancelTimers();
+ if(pinned&&anchor!==button&&!pin)return;
+ if(anchor&&anchor!==button)anchor.setAttribute('aria-expanded','false');
+ const changed=anchor!==button;
+ anchor=button;pinned=pin||(!changed&&pinned);
+ title.textContent=entry.title;brief.textContent=entry.brief;
+ if(changed){example.hidden=true;exampleButton.setAttribute('aria-expanded','false')}
+ example.textContent=entry.example||'';exampleButton.hidden=!entry.example;
+ const linked=entry.target&&entry.target!==button.closest('.panel')?.id;
+ more.hidden=!linked;more.href=entry.target?'#'+entry.target:'#';more.dataset.target=entry.target||'';
+ more.textContent=linked?'Lihat bahasan lengkap →':'';
+ state.textContent=pinned?'Penjelasan ditahan. Tutup atau tekan Esc.':'Klik istilah untuk menahan penjelasan. Esc untuk menutup.';
+ pop.dataset.pinned=String(pinned);pop.hidden=false;button.setAttribute('aria-expanded','true');
+ if(native&&!pop.matches(':popover-open'))pop.showPopover();
+ place();
+}
+function scheduleClose(){cancelTimers();if(!pinned)hideTimer=setTimeout(()=>{if(!pop.matches(':hover')&&!anchor?.matches(':hover')&&!pop.contains(document.activeElement)&&document.activeElement!==anchor)close()},260)}
+triggers.forEach(b=>{b.setAttribute('aria-controls','termHelp');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false')});
+document.addEventListener('pointerover',e=>{
+ if(e.pointerType==='touch')return;
+ if(pop.contains(e.target)){clearTimeout(hideTimer);return}
+ const b=e.target.closest('[data-help-term]');if(!b||b.contains(e.relatedTarget))return;
+ cancelTimers();if(pinned&&anchor!==b)return;
+ hoverTimer=setTimeout(()=>show(b),240);
+});
+document.addEventListener('pointerout',e=>{
+ const b=e.target.closest('[data-help-term]');
+ if((b&&!b.contains(e.relatedTarget))||(pop.contains(e.target)&&!pop.contains(e.relatedTarget)))scheduleClose();
+});
+document.addEventListener('focusin',e=>{const b=e.target.closest('[data-help-term]');if(b&&!suppressFocus)show(b)});
+document.addEventListener('focusout',e=>{if(e.target.closest('[data-help-term]')||pop.contains(e.target))scheduleClose()});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-help-term]');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(visible()&&anchor===b&&pinned)close();else{show(b,true);if(e.detail===0)document.getElementById('termHelpClose').focus()}
+},true);
+document.addEventListener('pointerdown',e=>{if(visible()&&!pop.contains(e.target)&&!e.target.closest('[data-help-term]'))close()},true);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&visible()){
+  const restore=pop.contains(document.activeElement);
+  e.preventDefault();e.stopImmediatePropagation();close(restore);
+ }
+},true);
+document.getElementById('termHelpClose').addEventListener('click',()=>close(pop.contains(document.activeElement)));
+exampleButton.addEventListener('click',()=>{example.hidden=!example.hidden;exampleButton.setAttribute('aria-expanded',String(!example.hidden));place()});
+more.addEventListener('click',e=>{
+ const panel=document.getElementById(more.dataset.target),panels=[...document.querySelectorAll('.panel')];
+ const index=panels.indexOf(panel),nav=document.querySelectorAll('#chapterNav button');
+ if(index>=0&&nav[index]){e.preventDefault();close();nav[index].click()}
+});
+const observer=new MutationObserver(()=>{if(anchor?.closest('.panel')?.hidden)close()});
+document.querySelectorAll('.panel').forEach(panel=>observer.observe(panel,{attributes:true,attributeFilter:['hidden']}));
+document.addEventListener('toggle',e=>{if(e.target.matches('dialog[open]'))close()},true);
+window.addEventListener('resize',place);
+document.addEventListener('scroll',place,true);
+window.addEventListener('blur',()=>{if(!pinned)close()});
+})();
+</script>
+<script>
+/* Inline this source in standalone HTML. v04: pressed buttons retain priority through native click. Based on v03; interactive controls take precedence. First applied on DL P01 v10.
+   Edges follow the visible content, including when the sidebar is open. A pressed edge button
+   stays visible while the pointer remains inside its visual bounds; leaving that button cancels
+   the pending click and allows the button to hide. */
+(()=>{
+  const prev=document.querySelector('#prev'),next=document.querySelector('#next');
+  const left=document.querySelector('#edgePrev'),right=document.querySelector('#edgeNext');
+  const content=document.querySelector('#content'),sidebar=document.querySelector('#sidebar');
+  const mouse=matchMedia('(hover: hover) and (pointer: fine)');
+  let pointer=null,pressed=null;
+  function bounds(){
+    const r=content.getBoundingClientRect();
+    let start=Math.max(0,r.left),end=Math.min(innerWidth,r.right);
+    if(!document.body.classList.contains('menu-hidden')&&sidebar){
+      const s=sidebar.getBoundingClientRect();
+      if(s.width>0&&s.right>0)start=Math.max(start,Math.min(innerWidth,s.right));
+    }
+    const header=document.querySelector('header')?.getBoundingClientRect();
+    const top=Math.max(0,r.top,header?.bottom||0),bottom=Math.min(innerHeight,r.bottom);
+    return {start,end,top,bottom};
+  }
+  function inside(button,x,y){
+    const r=button.getBoundingClientRect();
+    return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  }
+  function update(){
+    const b=bounds(),width=b.end-b.start;
+    const inset=10,buttonWidth=76;
+    document.documentElement.style.setProperty('--content-edge-prev',`${b.start+inset}px`);
+    document.documentElement.style.setProperty('--content-edge-next',`${b.end-inset-buttonWidth}px`);
+    document.documentElement.style.setProperty('--content-edge-top',`${(b.top+b.bottom)/2}px`);
+    const held=pressed&&pointer&&inside(pressed.button,pointer.x,pointer.y);
+    const overControl=!held&&pointer!==null&&document.elementsFromPoint(pointer.x,pointer.y).some(el=>!el.closest('.edge-page')&&el.closest('input,select,textarea,button,a,summary,label,[contenteditable],#termHelp'));
+    const active=mouse.matches&&pointer!==null&&!overControl&&!document.querySelector('dialog[open]')&&width>=180&&
+      b.bottom>b.top&&pointer.x>=b.start&&pointer.x<=b.end&&pointer.y>=b.top&&pointer.y<=b.bottom;
+    left.hidden=!(active&&(held?pressed.button===left:pointer.x<=b.start+88)&&!prev.disabled);
+    right.hidden=!(active&&(held?pressed.button===right:pointer.x>=b.end-88)&&!next.disabled);
+  }
+  function cancel(){pressed=null;pointer=null;update()}
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0)return;
+    const edge=e.target.closest('.edge-page');
+    if(!edge||edge.hidden)return;
+    pressed={id:e.pointerId,button:edge};
+    pointer={x:e.clientX,y:e.clientY};
+    update();
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(pressed&&e.pointerId===pressed.id&&e.pointerType==='mouse'&&e.buttons===1){
+      if(inside(pressed.button,e.clientX,e.clientY)){
+        pointer={x:e.clientX,y:e.clientY};update();return;
+      }
+      cancel();return;
+    }
+    pointer=e.pointerType==='mouse'&&e.buttons===0?{x:e.clientX,y:e.clientY}:null;
+    update();
+  },{passive:true});
+  document.addEventListener('pointerup',e=>{
+    if(pressed&&e.pointerId===pressed.id){
+      const button=pressed.button;
+      const keep=inside(button,e.clientX,e.clientY);
+      if(!keep){cancel();return;}
+      pressed.released=true;pointer={x:e.clientX,y:e.clientY};update();return;
+    }
+    pointer=e.pointerType==='mouse'?{x:e.clientX,y:e.clientY}:null;update();
+  },true);
+  document.addEventListener('pointercancel',cancel,true);
+  document.documentElement.addEventListener('pointerleave',cancel);
+  addEventListener('blur',cancel);addEventListener('resize',cancel);
+  addEventListener('scroll',update,{passive:true});
+  document.addEventListener('transitionend',update);
+  mouse.addEventListener('change',cancel);
+  function activate(event,target){
+    if(event.detail!==0&&!pressed?.released)return;
+    pressed=null;target.click();update();
+  }
+  left.onclick=e=>activate(e,prev);right.onclick=e=>activate(e,next);
+  const observer=new MutationObserver(update);
+  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+  [prev,next].forEach(n=>observer.observe(n,{attributes:true,attributeFilter:['disabled']}));
+  document.querySelectorAll('dialog').forEach(n=>observer.observe(n,{attributes:true,attributeFilter:['open']}));
+  const sizes=new ResizeObserver(update);sizes.observe(content);if(sidebar)sizes.observe(sidebar);
+  update();
+})();
+</script>
+</body>
+</html>

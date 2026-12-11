@@ -12725,8 +12725,8 @@ Database `if0_43659586_hematin` dibuat di host `sql307.infinityfree.com`. Sekara
 ```
 
 ```
-base64:***=
-APP_KEY=base64:***=
+base64:***
+APP_KEY=base64:***
 
 ```
 

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan UTS — Pengujian Nilai Batas HEMATIN</title>
+<style>
+    @page { size: A4; margin: 18mm 16mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; color: #16211c;
+        font: 10.5pt/1.55 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+    h1 { font-size: 19pt; line-height: 1.25; margin: 0 0 4px; }
+    h2 {
+        font-size: 12.5pt; margin: 22px 0 8px; padding-bottom: 5px;
+        border-bottom: 1.5px solid #0f6b46;
+        page-break-after: avoid; break-after: avoid;
+    }
+    h3 {
+        font-size: 10.8pt; margin: 14px 0 5px;
+        page-break-after: avoid; break-after: avoid;
+    }
+    p { margin: 0 0 9px; }
+    ul, ol { margin: 0 0 9px; padding-left: 20px; }
+    li { margin-bottom: 3px; }
+    .kicker { font-size: 8.5pt; letter-spacing: .12em; text-transform: uppercase; color: #0f6b46; font-weight: 700; }
+    .sub { color: #4c5a53; margin-bottom: 14px; }
+    table {
+        width: 100%; border-collapse: collapse; font-size: 9.2pt; margin: 6px 0 12px;
+        page-break-inside: avoid; break-inside: avoid;
+    }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th, td { border: .8px solid #b9c6bf; padding: 5px 6px; vertical-align: top; text-align: left; }
+    th { background: #eaf3ee; font-weight: 700; }
+    tbody tr:nth-child(even) td { background: #f7faf8; }
+    code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; }
+    .lulus { color: #0a6b3d; font-weight: 700; white-space: nowrap; }
+    .note {
+        background: #f4f7f5; border-left: 3px solid #0f6b46;
+        padding: 8px 11px; margin: 6px 0 12px; font-size: 9.3pt;
+        page-break-inside: avoid; break-inside: avoid;
+    }
+    figure { margin: 0 0 12px; page-break-inside: avoid; break-inside: avoid; }
+    figure img { width: 80%; border: .8px solid #b9c6bf; display: block; }
+    figcaption { font-size: 8.8pt; color: #4c5a53; margin-top: 4px; }
+    .identitas td:first-child { width: 32%; font-weight: 600; background: #f7faf8; }
+    .tim { font-size: 8.8pt; color: #4c5a53; margin-bottom: 14px; }
+    .page-break { page-break-before: always; break-before: page; }
+    .blok table { page-break-inside: auto; break-inside: auto; }
+    a { color: #0f5c3f; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<p class="kicker">Laporan Ujian Tengah Semester — Pengujian Perangkat Lunak</p>
+<h1>Pengujian Nilai Batas Aturan Panjang Catatan pada Aplikasi HEMATIN</h1>
+<p class="sub">Metode <em>Boundary Value Analysis</em> pada formulir “Catat pengeluaran”</p>
+
+<h2>1. Identitas dan aplikasi</h2>
+<table class="identitas">
+    <tbody>
+        <tr><td>Nama</td><td>Roys R. Suleman</td></tr>
+        <tr><td>NIM</td><td>531424006</td></tr>
+        <tr><td>Kelas</td><td>A — Sistem Informasi</td></tr>
+        <tr><td>Nama aplikasi</td><td>HEMATIN — pencatat pengeluaran anak kos dan perkiraan kapan uang habis</td></tr>
+        <tr><td>Repositori GitHub</td><td><a href="https://github.com/roysrsuleman/Hematin-Project.git">https://github.com/roysrsuleman/Hematin-Project.git</a></td></tr>
+        <tr><td>Aplikasi berjalan</td><td><a href="https://hematin.gt.tc">https://hematin.gt.tc</a></td></tr>
+        <tr><td>Tanggal pengujian</td><td>11 Desember 2026</td></tr>
+    </tbody>
+</table>
+
+<p>Aplikasi HEMATIN dipakai mahasiswa untuk mencatat pengeluaran harian. Pengguna mengisi
+nominal, kategori, tanggal, dan catatan opsional pada formulir “Catat pengeluaran”. Data
+tersimpan tanpa memuat ulang halaman, lalu kartu ringkasan dan riwayat pengeluaran ikut
+diperbarui.</p>
+
+<p class="tim">Lingkungan eksekusi: Windows 11 · PHP 8.5.10 · Laravel 12.76.0 · basis data SQLite ·
+Google Chrome 160 · lebar jendela 1280 × 1000 piksel.</p>
+
+<h2>2. Fitur dan aturan batas</h2>
+
+<h3>2.1 Fitur yang diuji</h3>
+<p>Formulir <strong>Catat pengeluaran</strong>, khususnya isian <strong>Catatan</strong>
+(kolom <code>note</code>). Isian ini opsional, tetapi bila diisi panjangnya dibatasi.</p>
+
+<h3>2.2 Aturan batas</h3>
+<div class="note">
+    <strong>Aturan:</strong> catatan pengeluaran maksimal <strong>100 karakter</strong>.<br>
+    <strong>Nilai batas:</strong> B = 100.<br>
+    <strong>Nilai uji:</strong> 99 (tepat di bawah batas), 100 (tepat pada batas), 101 (tepat di atas batas).
+</div>
+
+<p>Aturan ini ditegakkan pada dua lapis:</p>
+<table>
+    <thead>
+        <tr><th style="width:18%">Lapis</th><th style="width:42%">Letak</th><th>Perilaku</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Antarmuka</td>
+            <td><code>resources/views/dashboard.blade.php</code>, elemen <code>&lt;input id="note" maxlength="100"&gt;</code></td>
+            <td>Peramban menahan ketikan ke-101, sehingga isian berhenti pada 100 karakter.</td>
+        </tr>
+        <tr>
+            <td>Server</td>
+            <td><code>app/Http/Controllers/ExpenseController.php</code>, aturan validasi <code>'note' =&gt; ['nullable','string','max:100']</code></td>
+            <td>Permintaan dengan catatan lebih dari 100 karakter ditolak dengan status 422 dan data tidak disimpan.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>2.3 Isian kontrol</h3>
+<p>Agar hasil hanya dipengaruhi oleh panjang catatan, isian lain dijaga tetap sama pada ketiga kasus:</p>
+<table>
+    <thead><tr><th style="width:30%">Isian</th><th>Nilai</th></tr></thead>
+    <tbody>
+        <tr><td>Nominal</td><td>15000</td></tr>
+        <tr><td>Kategori</td><td>Makan &amp; minum</td></tr>
+        <tr><td>Tanggal</td><td>11 Desember 2026 (nilai bawaan formulir, yaitu hari pengujian)</td></tr>
+        <tr><td>Catatan</td><td>String uji pada tabel 3, panjang berbeda tiap kasus</td></tr>
+    </tbody>
+</table>
+
+<h3>2.4 String uji</h3>
+<p>Potongan <code>"Nasi goreng "</code> memiliki 12 karakter, termasuk spasi di akhir. Potongan
+diulang 8 kali sehingga panjangnya 96 karakter, lalu ditambah penggalan berikut agar panjangnya
+tepat satu karakter di sekitar batas:</p>
+<table>
+    <thead><tr><th style="width:26%">Kasus</th><th style="width:26%">Tambahan</th><th>Panjang total</th></tr></thead>
+    <tbody>
+        <tr><td>Di bawah batas</td><td><code>war</code></td><td>96 + 3 = 99 karakter</td></tr>
+        <tr><td>Tepat pada batas</td><td><code>waru</code></td><td>96 + 4 = 100 karakter</td></tr>
+        <tr><td>Di atas batas</td><td><code>warun</code></td><td>96 + 5 = 101 karakter</td></tr>
+    </tbody>
+</table>
+
+<div class="blok">
+<h2>3. Tabel kasus uji</h2>
+<p>Hasil yang diharapkan ditulis sebelum eksekusi. Setiap nilai dimasukkan lewat antarmuka
+aplikasi, bukan lewat pengujian otomatis atau permintaan langsung ke server, sehingga perilaku
+yang tercatat adalah perilaku yang dialami pengguna.</p>
+
+<table>
+    <thead>
+        <tr>
+            <th style="width:5%">No</th>
+            <th style="width:19%">Masukan catatan</th>
+            <th style="width:26%">Hasil yang diharapkan</th>
+            <th style="width:34%">Hasil aktual</th>
+            <th style="width:8%">Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>1</td>
+            <td>8×<code>"Nasi goreng "</code> + <code>war</code><br>(99 karakter)</td>
+            <td>Tersimpan utuh 99 karakter, muncul notifikasi “Pengeluaran berhasil dicatat.”, dan baris baru di riwayat memuat catatan lengkap.</td>
+            <td>Isian menerima 99 karakter; notifikasi “Pengeluaran berhasil dicatat.” muncul; baris riwayat teratas memuat catatan sepanjang <strong>99 karakter</strong> (diakhiri <code>war</code>).</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>8×<code>"Nasi goreng "</code> + <code>waru</code><br>(100 karakter)</td>
+            <td>Tersimpan utuh 100 karakter tanpa pesan galat, notifikasi sukses muncul, baris riwayat memuat catatan lengkap.</td>
+            <td>Isian menerima 100 karakter; notifikasi sukses muncul tanpa galat; baris riwayat teratas memuat catatan sepanjang <strong>100 karakter</strong> (diakhiri <code>waru</code>).</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>8×<code>"Nasi goreng "</code> + <code>warun</code><br>(101 karakter)</td>
+            <td>Antarmuka menolak kelebihan: isian berhenti pada 100 karakter, karakter ke-101 tidak masuk, data tersimpan 100 karakter, tanpa pesan galat.</td>
+            <td>Setelah 101 karakter diketik, isian berhenti pada <strong>100 karakter</strong>; data tersimpan 100 karakter (diakhiri <code>waru</code>, huruf <code>n</code> tidak masuk); notifikasi sukses muncul tanpa galat.</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td><em>Tambahan</em> — 101 karakter dikirim tanpa melewati batas antarmuka (atribut <code>maxlength</code> dilepas)</td>
+            <td>Lapisan server menolak: status 422, pesan galat pada isian catatan, dan tidak ada baris baru yang tersimpan.</td>
+            <td>Permintaan ditolak dengan status 422; galat tampil di bawah isian catatan; jumlah transaksi tetap 33 (tidak bertambah), sehingga data tidak tersimpan.</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+<p class="note"><strong>Catatan pengamatan (bukan kegagalan kasus).</strong> Pesan galat dari lapisan
+server tampil dalam bahasa Inggris, yaitu “The note field must not be greater than 100
+characters.”, padahal antarmuka seluruhnya berbahasa Indonesia dan <code>APP_LOCALE</code> sudah
+disetel <code>id</code>. Penyebabnya, folder <code>lang/</code> belum ada sehingga Laravel memakai
+berkas terjemahan bawaan berbahasa Inggris. Isi pesan tidak memengaruhi hasil pengujian karena
+yang diuji adalah diterima atau ditolaknya data. Perbaikan yang disarankan: menambahkan
+<code>lang/id/validation.php</code> agar pesan konsisten berbahasa Indonesia.</p>
+
+
+<h2>4. Bukti dan kesimpulan</h2>
+
+<h3>4.1 Kasus 1 — 99 karakter (di bawah batas)</h3>
+<figure>
+    <img src="../bukti/uts-01-masukan.png" alt="Formulir terisi catatan 99 karakter">
+    <figcaption>Gambar 1. Formulir sebelum dikirim. Keterangan pada gambar mencatat panjang isian
+    (99 karakter), nilai <code>maxlength</code>, dan teks catatan yang tersimpan di isian.</figcaption>
+</figure>
+<figure>
+    <img src="../bukti/uts-01-hasil.png" alt="Notifikasi sukses dan baris riwayat 99 karakter">
+    <figcaption>Gambar 2. Setelah pengiriman: notifikasi “Pengeluaran berhasil dicatat.” dan baris
+    riwayat teratas dengan catatan 99 karakter.</figcaption>
+</figure>
+
+<h3>4.2 Kasus 2 — 100 karakter (tepat pada batas)</h3>
+<figure>
+    <img src="../bukti/uts-02-masukan.png" alt="Formulir terisi catatan 100 karakter">
+    <figcaption>Gambar 3. Isian menerima tepat 100 karakter; tidak ada peringatan yang muncul.</figcaption>
+</figure>
+<figure>
+    <img src="../bukti/uts-02-hasil.png" alt="Notifikasi sukses dan baris riwayat 100 karakter">
+    <figcaption>Gambar 4. Catatan 100 karakter tersimpan utuh dan tampil pada baris riwayat.</figcaption>
+</figure>
+
+<h3>4.3 Kasus 3 — 101 karakter (di atas batas)</h3>
+<figure>
+    <img src="../bukti/uts-03-masukan.png" alt="Isian berhenti pada 100 karakter setelah 101 karakter diketik">
+    <figcaption>Gambar 5. Sebanyak 101 karakter diketik, tetapi isian berhenti pada 100 karakter
+    karena atribut <code>maxlength="100"</code>.</figcaption>
+</figure>
+<figure>
+    <img src="../bukti/uts-03-hasil.png" alt="Data tersimpan 100 karakter tanpa galat">
+    <figcaption>Gambar 6. Data yang tersimpan 100 karakter (huruf ke-101 tidak masuk) dan tidak ada
+    pesan galat, sesuai perilaku lapisan antarmuka.</figcaption>
+</figure>
+
+<h3>4.4 Bukti tambahan — lapisan server menolak 101 karakter</h3>
+<figure>
+    <img src="../bukti/uts-04-server-101.png" alt="Galat validasi server saat maxlength dilepas">
+    <figcaption>Gambar 7. Atribut <code>maxlength</code> dilepas lewat alat pengembang peramban,
+    101 karakter dikirim, lalu server menolak dan menampilkan pesan galat pada isian catatan.
+    Jumlah transaksi tidak bertambah, jadi data tidak tersimpan.</figcaption>
+</figure>
+
+<h3>4.5 Hubungan bukti dengan kasus uji</h3>
+<table>
+    <thead><tr><th style="width:12%">Kasus</th><th style="width:30%">Bukti</th><th>Yang dibuktikan</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td>Gambar 1–2</td><td>Catatan 99 karakter diterima dan tersimpan tanpa pemotongan.</td></tr>
+        <tr><td>2</td><td>Gambar 3–4</td><td>Batas 100 karakter masih diterima; tidak ada penolakan yang salah.</td></tr>
+        <tr><td>3</td><td>Gambar 5–6</td><td>Kelebihan satu karakter sudah tidak dapat masuk lewat antarmuka.</td></tr>
+        <tr><td>4</td><td>Gambar 7</td><td>Bila antarmuka dilewati, server tetap menolak sehingga batas tidak bisa dilanggar.</td></tr>
+    </tbody>
+</table>
+
+<h3>4.6 Kesimpulan</h3>
+<p>Seluruh kasus uji berstatus <strong>lulus</strong>. Hasil aktual sama dengan hasil yang
+diharapkan pada ketiga nilai batas: 99 dan 100 karakter diterima serta tersimpan utuh, sedangkan
+101 karakter tertahan di antarmuka pada 100 karakter. Aturan “catatan maksimal 100 karakter”
+karena itu terpenuhi, dan ditegakkan pada dua lapis yang saling menutup:</p>
+<ol>
+    <li><strong>Lapisan antarmuka</strong> mencegah pengguna biasa memasukkan lebih dari 100 karakter,
+        sehingga kelebihan tidak pernah terkirim.</li>
+    <li><strong>Lapisan server</strong> tetap menolak bila batas antarmuka dilewati (misalnya lewat
+        alat pengembang atau permintaan buatan), sehingga data yang tersimpan selalu ≤ 100 karakter.</li>
+</ol>
+<p>Karena kasus 3 “lulus” melalui penahanan di antarmuka, kasus 4 ditambahkan untuk memastikan
+bahwa kelulusan tersebut bukan kebetulan dan bukan satu-satunya pertahanan. Tidak ditemukan cacat
+pada aturan ini. Satu-satunya temuan adalah pesan galat server yang masih berbahasa Inggris
+(bagian 3), yang bersifat tampilan dan tidak memengaruhi penegakan aturan.</p>
+
+<h2>Lampiran — sesi chat LLM</h2>
+<p>Sesi chat LLM yang dipakai selama pengembangan dan pengujian aplikasi tersimpan pada repositori
+dan sudah disamarkan: kata sandi FTP, kunci aplikasi (<code>APP_KEY</code>), serta token pemasangan
+diganti menjadi <code>***</code>.</p>
+<ul>
+    <li>Arsip sesi pengembangan aplikasi (bagian 1):
+        <a href="https://github.com/roysrsuleman/Hematin-Project/blob/main/SESI%20CHAT%20LLM/sesichat">SESI CHAT LLM/sesichat</a>
+        (± 16.700 baris)</li>
+    <li>Arsip sesi pengembangan aplikasi (bagian 2):
+        <a href="https://github.com/roysrsuleman/Hematin-Project/blob/main/SESI%20CHAT%20LLM/sesi_chat01">SESI CHAT LLM/sesi_chat01</a>
+        (± 11.100 baris)</li>
+</ul>
+<p>Berkas transkrip berukuran besar sehingga dilampirkan sebagai tautan langsung, sesuai petunjuk
+tugas. Transkrip sesi pengujian UTS ini dilampirkan terpisah dalam berkas ekspor sesi chat.</p>
+
+</body>
+</html>
