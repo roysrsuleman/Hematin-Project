@@ -25,3 +25,5 @@ Thumbs.db
 
 /.tools/node_modules
 /.tools/pratinjau
+/.tools/pratinjau-ui
+__pycache__/

@@ -44,7 +44,9 @@
             <ul class="expense-list">
                 @foreach ($items as $expense)
                     <li class="expense" data-expense-row data-category="{{ $expense->category }}">
-                        <span class="expense__icon" aria-hidden="true">{{ $expense->categoryIcon() }}</span>
+                        <span class="expense__icon" aria-hidden="true">
+                            @include('partials.icon', ['name' => $expense->category])
+                        </span>
                         <div class="expense__info">
                             <p class="expense__title">{{ $expense->note ?: $expense->categoryLabel() }}</p>
                             <p class="expense__meta">{{ $expense->categoryLabel() }}</p>
@@ -69,7 +71,9 @@
         </div>
     @empty
         <div class="empty">
-            <span class="empty__icon" aria-hidden="true">🧾</span>
+            <span class="empty__icon" aria-hidden="true">
+                @include('partials.icon', ['name' => 'struk'])
+            </span>
             <h3>Belum ada pengeluaran</h3>
             <p>Catat pengeluaran pertamamu lewat formulir di atas. Ringkasan akan langsung diperbarui.</p>
         </div>

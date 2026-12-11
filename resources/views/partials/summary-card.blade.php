@@ -3,7 +3,7 @@
     $remaining = $summary->remaining();
     $runOut = $summary->runOutDate();
     $remainingText = ($remaining < 0 ? '−' : '').\App\Support\Rupiah::format(abs($remaining));
-    $statusIcons = ['aman' => '✓', 'waspada' => '!', 'boros' => '!'];
+    $statusIcons = ['aman' => 'cek', 'waspada' => 'seru', 'boros' => 'seru'];
 @endphp
 
 <article class="summary-card summary-card--{{ $status }}">
@@ -21,7 +21,9 @@
     <div class="balance">
         <p class="balance__label">Sisa uang</p>
         <p class="balance__value {{ $remaining < 0 ? 'balance__value--minus' : '' }}">{{ $remainingText }}</p>
-        <p class="balance__note">dari jatah @rupiah($summary->allowance) · terpakai @rupiah($summary->spent)</p>
+        <p class="balance__note">
+            dari jatah <b>@rupiah($summary->allowance)</b> · terpakai <b>@rupiah($summary->spent)</b>
+        </p>
     </div>
 
     <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
@@ -31,8 +33,8 @@
               title="Waktu periode berjalan {{ round($summary->timePercent()) }}%"></span>
     </div>
     <div class="progress__legend">
-        <span>{{ round($summary->usagePercent()) }}% jatah terpakai</span>
-        <span>Waktu berjalan {{ round($summary->timePercent()) }}%</span>
+        <span><strong>{{ round($summary->usagePercent()) }}%</strong> jatah terpakai</span>
+        <span>Waktu berjalan <strong>{{ round($summary->timePercent()) }}%</strong></span>
     </div>
 
     <dl class="metrics">
@@ -61,7 +63,9 @@
     </dl>
 
     <p class="status-note status-note--{{ $status }}">
-        <span class="status-note__icon" aria-hidden="true">{{ $statusIcons[$status] }}</span>
+        <span class="status-note__icon" aria-hidden="true">
+            @include('partials.icon', ['name' => $statusIcons[$status]])
+        </span>
         <span><strong>{{ $summary->statusLabel() }}.</strong> {{ $summary->statusMessage() }}</span>
     </p>
 </article>

@@ -4,7 +4,7 @@
     <section class="hero">
         <div class="hero__copy">
             <p class="eyebrow">Catatan pengeluaran anak kos</p>
-            <h1>Uang kos, aman sampai kapan?</h1>
+            <h1>Uang kos, <span class="hero__accent">aman sampai kapan?</span></h1>
             <p class="hero__sub">
                 Catat pengeluaran harian, lihat sisa jatah, dan ketahui perkiraan kapan
                 uang sakumu habis — per minggu dan per bulan.
@@ -26,7 +26,10 @@
                 <span>Bulanan</span>
                 <strong data-allowance="monthly">@rupiah($setting->monthly_allowance)</strong>
             </div>
-            <a href="#atur-jatah" class="hero__link">Ubah jatah</a>
+            <a href="#atur-jatah" class="hero__link">
+                Ubah jatah
+                @include('partials.icon', ['name' => 'panah'])
+            </a>
         </aside>
     </section>
 
@@ -49,7 +52,9 @@
     </div>
 
     <p class="section-note">
-        <span class="section-note__icon" aria-hidden="true">i</span>
+        <span class="section-note__icon" aria-hidden="true">
+            @include('partials.icon', ['name' => 'info'])
+        </span>
         Perkiraan dihitung dari rata-rata pengeluaran harian sejak awal periode. Minggu berjalan Senin–Minggu,
         bulan mengikuti kalender, dan sisa hari sudah termasuk hari ini.
     </p>
@@ -98,7 +103,9 @@
                                 <input type="radio" name="category" value="{{ $key }}"
                                        @checked(old('category', 'makan') === $key)>
                                 <span class="category__body">
-                                    <span class="category__icon" aria-hidden="true">{{ $category['icon'] }}</span>
+                                    <span class="category__icon" aria-hidden="true">
+                                        @include('partials.icon', ['name' => $key])
+                                    </span>
                                     {{ $category['label'] }}
                                 </span>
                             </label>
@@ -187,7 +194,9 @@
             </form>
 
             <div class="tip">
-                <span class="tip__icon" aria-hidden="true">💡</span>
+                <span class="tip__icon" aria-hidden="true">
+                    @include('partials.icon', ['name' => 'lampu'])
+                </span>
                 <p>Minggu dihitung Senin–Minggu. Bulan mengikuti kalender, jadi jatah otomatis diperbarui setiap periode baru.</p>
             </div>
         </section>
