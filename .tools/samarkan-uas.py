@@ -1,69 +1,84 @@
-"""Samarkan kredensial pada transkrip sesi UAS, lalu simpan ke SESI CHAT LLM/sesichat_uas.
+"""Samarkan kredensial pada transkrip sesi chat sebelum diunggah ke repositori.
 
-Jalankan dari akar proyek: python .tools/samarkan-uas.py
+Skrip ini tidak menyimpan kredensial apa pun: semua pola dikenali dari bentuknya,
+sehingga berkas ini aman ikut di-commit.
+
+Jalankan dari akar proyek:
+    python .tools/samarkan-uas.py <berkas-masukan> [berkas-keluaran]
+
+Contoh:
+    python .tools/samarkan-uas.py sesichat_uas "SESI CHAT LLM/sesichat_uas"
+
+Setelah dijalankan, periksa manual bagian "nilai yang masih menempel pada kata
+kunci sensitif" sebelum berkas diunggah.
 """
 import os
 import re
+import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "sesichat_uas")
-OUT = os.path.join(ROOT, "SESI CHAT LLM", "sesichat_uas")
-
-APP_KEY = "***"
-
-# (pola regex, pengganti, keterangan)
+# (pola, pengganti, keterangan). Semua pengganti memakai *** agar bentuk perintah
+# tetap terbaca di transkrip.
 RULES = [
-    (rb"***", b"***", "sandi FTP/panel InfinityFree"),
-    (rb"base64:" + APP_KEY.encode() + rb"=", b"base64:***", "APP_KEY Laravel"),
-    (APP_KEY.encode(), b"***", "APP_KEY tanpa awalan"),
-    (APP_KEY.encode()[:10], b"***", "potongan awal APP_KEY"),
-    (APP_KEY.encode()[10:], b"***", "potongan akhir APP_KEY"),
+    # curl -u "pengguna:sandi"  ->  curl -u "pengguna:***"
+    (rb"(-u\s+[\"']?[^\"':\s]+:)([^\"'\s]{4,})", rb"\1***", "sandi pada opsi curl -u"),
+    # kredensial di dalam variabel: C="pengguna:sandi" (URL berskema tidak ikut kena)
+    (rb"(=\s*[\"']?[A-Za-z0-9_.-]{3,}:)([^\s\"'/]{6,})([\"'])", rb"\1***\3",
+     "sandi pada variabel pengguna:sandi"),
+    # PASSWORD=..., DB_PASSWORD=..., MYSQL_PASSWORD=...
+    (rb"(?i)((?:db_|mysql_)?password\s*[=:]\s*[\"']?)(?!\*\*\*|null|true|false)([^\s\"'`\\,]{6,})",
+     rb"\1***", "nilai PASSWORD="),
+    # APP_KEY=base64:...
+    (rb"(?i)(app_key\s*[=:]\s*)(base64:)?[A-Za-z0-9+/=]{20,}", rb"\1\2***", "APP_KEY"),
+    # base64 panjang yang berdiri sendiri (kunci enkripsi Laravel)
+    (rb"(?i)(?<!base64:)\bbase64:[A-Za-z0-9+/=]{30,}", b"base64:***", "nilai base64 panjang"),
+    # token pemasang sementara
     (rb"hmt-[0-9a-f]{8,}", b"hmt-***", "token pemasang"),
     (rb"init-[0-9a-f]{6,}", b"init-***", "token nama berkas pemasang"),
+    # token layanan lain yang umum
+    (rb"(ghp_|gho_|github_pat_)[A-Za-z0-9_]{20,}", rb"\1***", "token GitHub"),
+    (rb"sk-[A-Za-z0-9]{20,}", b"sk-***", "API key gaya OpenAI"),
+    (rb"xox[bp]-[A-Za-z0-9-]{10,}", b"xox-***", "token Slack"),
 ]
 
-raw = open(SRC, "rb").read()
-text = raw
-
-print("== penggantian ==")
-for pattern, replacement, label in RULES:
-    text, count = re.subn(pattern, replacement, text)
-    print(f"{label:34} {count}x")
-
-open(OUT, "wb").write(text)
-print("Tersimpan:", OUT)
-
-# --- verifikasi pola kredensial yang diketahui ------------------------------
-print("\n== verifikasi ==")
-verify = [
-    (rb"***", "sandi FTP"),
-    (APP_KEY.encode()[:10], "potongan APP_KEY"),
-    (rb"hmt-[0-9a-f]{8,}", "token pemasang"),
-    (rb"init-[0-9a-f]{6,}", "token nama berkas"),
-    (rb"(ghp_|gho_|sk-|xox[bp]-)[A-Za-z0-9_-]{10,}", "token layanan lain"),
-]
-dirty = 0
-for pattern, label in verify:
-    left = len(re.findall(pattern, text))
-    dirty += left
-    print(f"sisa {label:28} {left}")
-
-# --- verifikasi nilai yang menempel pada kata kunci sensitif ---------------
-print("\n== nilai yang masih menempel pada kata kunci sensitif ==")
-looks = re.compile(
+LOOKS_SENSITIVE = re.compile(
     rb"(?i)(password|passwd|pass|sandi|secret|token|api[_-]?key|app[_-]?key)\s*[:=]\s*"
-    rb"['\"]?([A-Za-z0-9!@#$%^&*_+=./-]{6,})"
+    rb"[\"']?([A-Za-z0-9!@#$%^&*_+=./-]{6,})"
 )
-allowed = {b"***", b"null", b"true", b"false", b"password", b"base64", b"newpass", b"secret"}
-found = {}
-for match in looks.finditer(text):
-    value = match.group(2)
-    if value.lower() in allowed or value.startswith(b"$"):
-        continue
-    found[value] = found.get(value, 0) + 1
+ALLOWED = {b"***", b"null", b"true", b"false", b"password", b"base64", b"newpass", b"secret"}
 
-for value, count in sorted(found.items(), key=lambda kv: -kv[1])[:20]:
-    print(f"  {value.decode('utf-8', 'replace')[:60]:60} {count}x")
-print(f"  total nilai berbeda: {len(found)}")
 
-print("\nBERSIH" if dirty == 0 else "\nMASIH ADA KREDENSIAL YANG DIKENAL")
+def samarkan(masukan, keluaran):
+    data = open(masukan, "rb").read()
+
+    print("== penggantian ==")
+    for pattern, replacement, label in RULES:
+        data, count = re.subn(pattern, replacement, data)
+        print(f"{label:34} {count}x")
+
+    open(keluaran, "wb").write(data)
+    print("\nTersimpan:", keluaran)
+
+    print("\n== nilai yang masih menempel pada kata kunci sensitif ==")
+    found = {}
+    for match in LOOKS_SENSITIVE.finditer(data):
+        value = match.group(2)
+        if value.lower() in ALLOWED or value.startswith(b"$"):
+            continue
+        found[value] = found.get(value, 0) + 1
+
+    for value, count in sorted(found.items(), key=lambda kv: -kv[1])[:20]:
+        print(f"  {value.decode('utf-8', 'replace')[:60]:60} {count}x")
+    print(f"  total nilai berbeda: {len(found)}")
+    print("\nPeriksa daftar di atas; selain istilah kode biasa, semua nilai harus ***.")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print(__doc__)
+        sys.exit(1)
+
+    sumber = sys.argv[1]
+    tujuan = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
+        "SESI CHAT LLM", os.path.basename(sumber)
+    )
+    samarkan(sumber, tujuan)
