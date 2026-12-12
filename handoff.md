@@ -708,10 +708,16 @@ periode belum dimulai.
 - Data uji lokal diubah lewat PDO lalu dipulihkan dari `.tools/database.backup.sqlite`; data
   produksi tidak disentuh.
 
-#### 11.5 Yang belum dikerjakan
+#### 11.5 Transkrip sesi dan repo
 
-1. Transkrip sesi UAS: ekspor sesi chat ini ke `SESI CHAT LLM/sesichat_uas`, samarkan kredensial
-   menjadi `***`, unggah ke GitHub — lampiran laporan sudah menunjuk ke berkas tersebut.
-2. **Commit** hasil UAS (berkas uji, bukti, laporan) dan commit desain `a5ab842`; keduanya belum
-   di-push.
-3. Dua fitur pengembangan bagian 6 dan fitur "Reset data demo" (bagian 5) tidak dikerjakan.
+- Transkrip sesi UAS disamarkan dengan `.tools/samarkan-uas.py` (sandi FTP 48×, APP_KEY 14× termasuk
+  potongannya, token pemasang 15×, token nama berkas 8× → `***`), lalu disalin ke
+  `SESI CHAT LLM/sesichat_uas`. Verifikasi ulang: 0 sisa kredensial.
+- Commit `477ba5f` memuat berkas uji, bukti, laporan, transkrip, dan skrip `.tools`; bersama commit
+  desain `a5ab842` sudah di-push ke `origin/main` (`9c4dbe0..477ba5f`).
+- Berkas asli `sesichat_uas` di akar proyek masih berisi kredensial asli dan di-gitignore
+  (`/sesichat_uas`). Jangan pernah di-commit; boleh dihapus setelah transkrip tersamarkan aman.
+
+#### 11.6 Yang belum dikerjakan
+
+- Dua fitur pengembangan bagian 6 dan fitur "Reset data demo" (bagian 5) tidak dikerjakan.
