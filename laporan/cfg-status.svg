@@ -1,66 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1045" viewBox="0 0 1120 1045" font-family="'Segoe UI', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1090" viewBox="0 0 1120 1090" font-family="'Segoe UI', Arial, sans-serif">
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6b63"/>
   </marker>
 </defs>
-<rect x="0" y="0" width="1120" height="1045" fill="#ffffff"/>
-<polyline points="408,100 785,100" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="748" y="92" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
-<polyline points="700,100 700,600" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
-<circle cx="700" cy="100" r="3.4" fill="#5b6b63"/>
-<polyline points="408,225 700,225" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
-<circle cx="700" cy="225" r="3.4" fill="#5b6b63"/>
-<text x="520" y="217" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
-<polyline points="408,600 700,600" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
-<text x="520" y="592" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
-<polyline points="300,138 300,187" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="312" y="166.5" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
-<polyline points="300,263 300,312" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="312" y="291.5" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
-<polyline points="300,388 300,437" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="312" y="416.5" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
-<polyline points="300,513 300,562" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="312" y="541.5" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
-<polyline points="300,638 300,687" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="312" y="666.5" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
-<polyline points="300,763 300,812" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="312" y="790" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
-<polyline points="192,350 140,350 140,391" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="176" y="342" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
-<polyline points="192,475 140,475 140,434" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="176" y="467" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
-<polyline points="52,412 28,412 28,945" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
-<polyline points="408,725 785,725" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="640" y="717" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
-<polyline points="975,725 1040,725" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
-<circle cx="1040" cy="725" r="3.4" fill="#5b6b63"/>
-<polyline points="975,100 1040,100 1040,945" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
-<polyline points="300,881 300,945" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
-<circle cx="300" cy="945" r="3.4" fill="#5b6b63"/>
-<polyline points="28,945 1040,945" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
-<polyline points="534,945 534,968" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
-<polygon points="300,62 408,100 300,138 192,100" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
-<text x="300" y="105" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N1</tspan>  allowance ≤ 0</text>
-<polygon points="300,187 408,225 300,263 192,225" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
-<text x="300" y="230" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N3</tspan>  remaining &lt; 0</text>
-<polygon points="300,312 408,350 300,388 192,350" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
-<text x="300" y="355" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N4</tspan>  elapsedDays = 0</text>
-<polygon points="300,437 408,475 300,513 192,475" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
-<text x="300" y="480" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N6</tspan>  spent = 0</text>
-<polygon points="300,562 408,600 300,638 192,600" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
-<text x="300" y="605" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N7</tspan>  pace &gt; 1.2</text>
-<polygon points="300,687 408,725 300,763 192,725" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
-<text x="300" y="730" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N8</tspan>  pace ≥ 1.0</text>
-<rect x="785.0" y="77.0" width="190" height="46" rx="9" fill="#fdecea" stroke="#b42318" stroke-width="1.8"/>
-<text x="880" y="105" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N2</tspan>  return 'boros'</text>
-<rect x="51.0" y="391.0" width="178" height="42" rx="9" fill="#e8f5ee" stroke="#0f6b46" stroke-width="1.8"/>
-<text x="140" y="417" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N5</tspan>  return 'aman'</text>
-<rect x="785.0" y="702.0" width="190" height="46" rx="9" fill="#fdf3e7" stroke="#b54708" stroke-width="1.8"/>
-<text x="880" y="730" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N9</tspan>  return 'waspada'</text>
-<rect x="192.5" y="812.0" width="215" height="46" rx="9" fill="#e8f5ee" stroke="#0f6b46" stroke-width="1.8"/>
-<text x="300" y="840" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N10</tspan>  return 'aman'</text>
-<rect x="472" y="968" width="124" height="44" rx="22" fill="#f1f3f2" stroke="#6b7a72" stroke-width="1.8"/>
-<text x="534" y="995" font-size="13.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N11</tspan>  keluar</text>
-<text x="24" y="1032" font-size="12" fill="#6b7a72">T = kondisi benar, F = kondisi salah. Simpul keputusan N1, N3, N4, N6 memakai operator || sehingga cabang benar masing-masing menjadi simpul terpisah.</text>
+<rect x="0" y="0" width="1120" height="1090" fill="#ffffff"/>
+<polyline points="300,66 300,102" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="408,140 785,140" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="742" y="132" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">Ya</text>
+<polyline points="300,178 300,227" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="206" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">Tidak</text>
+<polyline points="700,140 700,640" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<circle cx="700" cy="140" r="3.4" fill="#5b6b63"/>
+<polyline points="408,265 700,265" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<circle cx="700" cy="265" r="3.4" fill="#5b6b63"/>
+<text x="520" y="257" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">Ya</text>
+<polyline points="408,640 700,640" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<text x="520" y="632" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">Ya</text>
+<polyline points="300,303 300,352" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="331" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">Tidak</text>
+<polyline points="300,428 300,477" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="456" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">Tidak</text>
+<polyline points="300,553 300,602" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="581" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">Tidak</text>
+<polyline points="300,678 300,727" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="706" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">Tidak</text>
+<polyline points="300,803 300,852" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="831" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">Tidak</text>
+<polyline points="192,390 140,390 140,431" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="176" y="382" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">Ya</text>
+<polyline points="192,515 140,515 140,473" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="176" y="507" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">Ya</text>
+<polyline points="51,452 28,452 28,985" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<polyline points="408,765 785,765" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="640" y="757" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">Ya</text>
+<polyline points="975,765 1040,765" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<circle cx="1040" cy="765" r="3.4" fill="#5b6b63"/>
+<polyline points="975,140 1040,140 1040,985" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<polyline points="300,898 300,985" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<circle cx="300" cy="985" r="3.4" fill="#5b6b63"/>
+<polyline points="28,985 1040,985" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<polyline points="534,985 534,1008" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polygon points="300,102 408,140 300,178 192,140" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="145" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N2</tspan>  allowance ≤ 0</text>
+<polygon points="300,227 408,265 300,303 192,265" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="270" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N4</tspan>  remaining &lt; 0</text>
+<polygon points="300,352 408,390 300,428 192,390" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="395" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N5</tspan>  elapsedDays = 0</text>
+<polygon points="300,477 408,515 300,553 192,515" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="520" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N7</tspan>  spent = 0</text>
+<polygon points="300,602 408,640 300,678 192,640" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="645" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N8</tspan>  pace &gt; 1.2</text>
+<polygon points="300,727 408,765 300,803 192,765" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="770" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N10</tspan>  pace ≥ 1.0</text>
+<rect x="785.0" y="117.0" width="190" height="46" rx="9" fill="#fdecea" stroke="#b42318" stroke-width="1.8"/>
+<text x="880" y="145" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N3</tspan>  return 'boros'</text>
+<rect x="51.0" y="431.0" width="178" height="42" rx="9" fill="#e8f5ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="140" y="457" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N6</tspan>  return 'aman'</text>
+<rect x="785.0" y="742.0" width="190" height="46" rx="9" fill="#fdf3e7" stroke="#b54708" stroke-width="1.8"/>
+<text x="880" y="770" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N9</tspan>  return 'waspada'</text>
+<rect x="192.5" y="852.0" width="215" height="46" rx="9" fill="#e8f5ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="880" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N11</tspan>  return 'aman'</text>
+<rect x="240" y="26" width="120" height="40" rx="20" fill="#f1f3f2" stroke="#6b7a72" stroke-width="1.8"/>
+<text x="300" y="52" font-size="13.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N1</tspan>  masuk</text>
+<rect x="472" y="1008" width="124" height="44" rx="22" fill="#f1f3f2" stroke="#6b7a72" stroke-width="1.8"/>
+<text x="534" y="1035" font-size="13.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N12</tspan>  keluar</text>
+<text x="24" y="1075" font-size="12" fill="#6b7a72">Ya = kondisi benar, Tidak = kondisi salah. Empat kondisi memakai operator || sehingga cabang benar masing-masing menjadi simpul terpisah.</text>
 </svg>

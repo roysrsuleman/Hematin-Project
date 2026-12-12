@@ -674,9 +674,10 @@ berlaku, kecuali tiga keputusan di 11.1 yang mengubah cakupan.
 
 - **Unit test jalur** `tests/Unit/PeriodSummaryStatusTest.php`: 14 uji (P1–P7 + 7 kasus tepat di batas),
   56 asersi, semuanya lulus. Log eksekusi: `bukti/uas-log-uji-jalur.txt`.
-- **CFG bernomor** untuk `PeriodSummary::status()`: 11 simpul, 16 sisi, `V(G) = 16 − 11 + 2 = 7`
-  (`P + 1 = 7`). Diagram dibuat oleh `.tools/buat-cfg.py` → `laporan/cfg-status.svg`, lalu
-  `node .tools/cfg-png.mjs` → `laporan/cfg-status.png` untuk DOCX.
+- **CFG bernomor** untuk `PeriodSummary::status()`: 12 simpul (N1 Masuk, enam keputusan, empat
+  hasil, N12 Keluar), 17 sisi, `V(G) = 17 − 12 + 2 = 7` (`P + 1 = 6 + 1 = 7`). Penomoran dan label
+  panah (Ya/Tidak) mengikuti panduan Bab 2. Diagram dibuat oleh `.tools/buat-cfg.py` →
+  `laporan/cfg-status.svg`, lalu `node .tools/cfg-png.mjs` → `laporan/cfg-status.png` untuk DOCX.
 - **Bukti antarmuka** (data disiapkan `.tools/uas-siapkan-data.php`, dipotret `.tools/tangkap-uas.mjs`):
   `bukti/uas-p2-boros-sisa-minus.png`, `bukti/uas-p4-aman-belum-ada-pengeluaran.png`,
   `bukti/uas-p5-boros-laju-bulanan.png`, `bukti/uas-p6-waspada.png`, `bukti/uas-p7-aman.png`.
@@ -691,7 +692,8 @@ berlaku, kecuali tiga keputusan di 11.1 yang mengubah cakupan.
 #### 11.3 Hasil pengujian dan pengamatan
 
 Ketujuh jalur menghasilkan status sesuai aturan (Aman/Waspada/Boros), termasuk nilai batas laju
-tepat 100% dan tepat 120% yang tetap Waspada. **Tidak ditemukan cacat**, sehingga tidak ada
+tepat 100% dan tepat 120% yang tetap Waspada. Cakupan yang dilaporkan: 12 dari 12 simpul dan 17 dari
+17 sisi (100%), dihitung manual karena tidak ada xdebug/pcov. **Tidak ditemukan cacat**, sehingga tidak ada
 perbaikan kode; satu-satunya berkas baru adalah berkas uji. Empat pengamatan dicatat di laporan
 bagian 4.2 (bukan cacat): README tumpang tindih di tepat 100%, sisa Rp0 pada hari terakhir berstatus
 Waspada, `daysLeft()` bernilai 1 saat hari melewati akhir periode, dan `daysLeft()` bernilai 8 saat

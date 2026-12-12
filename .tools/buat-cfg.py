@@ -1,5 +1,8 @@
 """Gambar CFG bernomor untuk PeriodSummary::status() sebagai SVG dan PNG.
 
+Penomoran mengikuti panduan Bab 2: N1 adalah simpul Masuk, simpul terakhir adalah
+Keluar, dan setiap panah keluar dari simpul keputusan diberi label Ya/Tidak.
+
 Jalankan dari akar proyek: python .tools/buat-cfg.py
 PNG dihasilkan terpisah oleh .tools/cfg-png.mjs memakai Chrome.
 """
@@ -8,25 +11,26 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SVG_PATH = os.path.join(ROOT, "laporan", "cfg-status.svg")
 
-W, H = 1120, 1045
+W, H = 1120, 1090
 FONT = "'Segoe UI', Arial, sans-serif"
 LINE = "#5b6b63"
 
+# y pusat tiap simpul keputusan, mengikuti urutan eksekusi pada kode
 diamonds = [
-    ("N1", "allowance \u2264 0", 100),
-    ("N3", "remaining < 0", 225),
-    ("N4", "elapsedDays = 0", 350),
-    ("N6", "spent = 0", 475),
-    ("N7", "pace > 1.2", 600),
-    ("N8", "pace \u2265 1.0", 725),
+    ("N2", "allowance \u2264 0", 140),
+    ("N4", "remaining < 0", 265),
+    ("N5", "elapsedDays = 0", 390),
+    ("N7", "spent = 0", 515),
+    ("N8", "pace > 1.2", 640),
+    ("N10", "pace \u2265 1.0", 765),
 ]
 DCX, DHW, DHH = 300, 108, 38
 
 rects = [
-    ("N2", "return 'boros'", 880, 100, 190, 46, "#fdecea", "#b42318"),
-    ("N5", "return 'aman'", 140, 412, 178, 42, "#e8f5ee", "#0f6b46"),
-    ("N9", "return 'waspada'", 880, 725, 190, 46, "#fdf3e7", "#b54708"),
-    ("N10", "return 'aman'", 300, 835, 215, 46, "#e8f5ee", "#0f6b46"),
+    ("N3", "return 'boros'", 880, 140, 190, 46, "#fdecea", "#b42318"),
+    ("N6", "return 'aman'", 140, 452, 178, 42, "#e8f5ee", "#0f6b46"),
+    ("N9", "return 'waspada'", 880, 765, 190, 46, "#fdf3e7", "#b54708"),
+    ("N11", "return 'aman'", 300, 875, 215, 46, "#e8f5ee", "#0f6b46"),
 ]
 
 out = []
@@ -45,67 +49,76 @@ add("""<defs>
 </defs>""")
 add(f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffffff"/>')
 
-# --- sisi ------------------------------------------------------------------
-def line(points, arrow=False, dash=None):
+
+def line(points, arrow=False):
     d = " ".join(f"{x},{y}" for x, y in points)
     extra = ' marker-end="url(#arrow)"' if arrow else ""
-    if dash:
-        extra += f' stroke-dasharray="{dash}"'
     add(f'<polyline points="{d}" fill="none" stroke="{LINE}" stroke-width="1.6"{extra}/>')
+
 
 def dot(x, y):
     add(f'<circle cx="{x}" cy="{y}" r="3.4" fill="{LINE}"/>')
 
-def label(x, y, text, size=12.5, anchor="middle", color="#46544d", bold=False):
+
+def label(x, y, text, size=12.5, anchor="middle", color="#46544d", bold=True):
     weight = ' font-weight="700"' if bold else ""
     add(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" fill="{color}"{weight}>{text}</text>')
 
-# N1 T -> N2
-line([(DCX + DHW, 100), (785, 100)], arrow=True)
-label(748, 92, "T", bold=True)
-# bus vertikal jalur boros
-line([(700, 100), (700, 600)])
-dot(700, 100)
-# N3 T (bergabung ke bus)
-line([(DCX + DHW, 225), (700, 225)])
-dot(700, 225)
-label(520, 217, "T", bold=True)
-# N7 T
-line([(DCX + DHW, 600), (700, 600)])
-label(520, 592, "T", bold=True)
 
-# cabang F berurutan
-for (_, _, y), (_, _, ny) in zip(diamonds[:-1], diamonds[1:]):
-    line([(DCX, y + DHH), (DCX, ny - DHH)], arrow=True)
-    label(DCX + 12, (y + DHH + ny - DHH) / 2 + 4, "F", anchor="start", bold=True)
+# --- sisi ------------------------------------------------------------------
+# Masuk -> N2
+line([(DCX, 66), (DCX, 102)], arrow=True)
 
-# N8 F -> N10
-line([(DCX, 725 + DHH), (DCX, 835 - 23)], arrow=True)
-label(DCX + 12, 790, "F", anchor="start", bold=True)
+# N2 Ya -> N3, N2 Tidak -> N4
+line([(DCX + DHW, 140), (785, 140)], arrow=True)
+label(742, 132, "Ya")
+line([(DCX, 178), (DCX, 227)], arrow=True)
+label(DCX + 12, 206, "Tidak", anchor="start")
 
-# N4 T -> N5 (kiri)
-line([(DCX - DHW, 350), (140, 350), (140, 391)], arrow=True)
-label(176, 342, "T", bold=True)
-# N6 T -> N5
-line([(DCX - DHW, 475), (140, 475), (140, 434)], arrow=True)
-label(176, 467, "T", bold=True)
-# N5 keluar -> rel bawah
-line([(52, 412), (28, 412), (28, 945)])
+# jalur boros: bus vertikal x=700 dari N2 ke N8
+line([(700, 140), (700, 640)])
+dot(700, 140)
+line([(DCX + DHW, 265), (700, 265)])
+dot(700, 265)
+label(520, 257, "Ya")
+line([(DCX + DHW, 640), (700, 640)])
+label(520, 632, "Ya")
 
-# N8 T -> N9
-line([(DCX + DHW, 725), (785, 725)], arrow=True)
-label(640, 717, "T", bold=True)
-# N9 keluar -> rel kanan
-line([(975, 725), (1040, 725)])
-dot(1040, 725)
-# N2 keluar -> rel kanan
-line([(975, 100), (1040, 100), (1040, 945)])
-# N10 keluar
-line([(300, 881), (300, 945)])
-dot(300, 945)
+# N4 Tidak -> N5, N5 Tidak -> N7, N7 Tidak -> N8, N10 Tidak -> N11
+line([(DCX, 303), (DCX, 352)], arrow=True)
+label(DCX + 12, 331, "Tidak", anchor="start")
+line([(DCX, 428), (DCX, 477)], arrow=True)
+label(DCX + 12, 456, "Tidak", anchor="start")
+line([(DCX, 553), (DCX, 602)], arrow=True)
+label(DCX + 12, 581, "Tidak", anchor="start")
+line([(DCX, 678), (DCX, 727)], arrow=True)
+label(DCX + 12, 706, "Tidak", anchor="start")
+line([(DCX, 803), (DCX, 852)], arrow=True)
+label(DCX + 12, 831, "Tidak", anchor="start")
+
+# N5 Ya -> N6 (return aman)
+line([(DCX - DHW, 390), (140, 390), (140, 431)], arrow=True)
+label(176, 382, "Ya")
+# N7 Ya -> N6
+line([(DCX - DHW, 515), (140, 515), (140, 473)], arrow=True)
+label(176, 507, "Ya")
+# N6 keluar -> rel bawah
+line([(51, 452), (28, 452), (28, 985)])
+
+# N10 Ya -> N9 (return waspada)
+line([(DCX + DHW, 765), (785, 765)], arrow=True)
+label(640, 757, "Ya")
+line([(975, 765), (1040, 765)])
+dot(1040, 765)
+
+# N3 keluar -> rel kanan
+line([(975, 140), (1040, 140), (1040, 985)])
+# N11 keluar
+line([(300, 898), (300, 985)])
+dot(300, 985)
 # rel bawah menuju Keluar
-line([(28, 945), (1040, 945)])
-line([(534, 945), (534, 968)], arrow=True)
+line([(28, 985), (1040, 985)])
+line([(534, 985), (534, 1008)], arrow=True)
 
 # --- simpul keputusan ------------------------------------------------------
 for name, cond, y in diamonds:
@@ -121,13 +134,16 @@ for name, text, cx, cy, w, h, fill, stroke in rects:
     add(f'<text x="{cx}" y="{cy + 5}" font-size="14" text-anchor="middle" fill="#16211c">'
         f'<tspan font-weight="700">{name}</tspan>  {esc(text)}</text>')
 
-# --- keluar ----------------------------------------------------------------
-add(f'<rect x="{534 - 62}" y="{990 - 22}" width="124" height="44" rx="22" fill="#f1f3f2" stroke="#6b7a72" stroke-width="1.8"/>')
-add('<text x="534" y="995" font-size="13.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N11</tspan>  keluar</text>')
+# --- masuk dan keluar ------------------------------------------------------
+add(f'<rect x="{DCX - 60}" y="26" width="120" height="40" rx="20" fill="#f1f3f2" stroke="#6b7a72" stroke-width="1.8"/>')
+add(f'<text x="{DCX}" y="52" font-size="13.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N1</tspan>  masuk</text>')
+
+add(f'<rect x="{534 - 62}" y="{1030 - 22}" width="124" height="44" rx="22" fill="#f1f3f2" stroke="#6b7a72" stroke-width="1.8"/>')
+add('<text x="534" y="1035" font-size="13.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N12</tspan>  keluar</text>')
 
 # --- keterangan ------------------------------------------------------------
-add(f'<text x="24" y="1032" font-size="12" fill="#6b7a72">T = kondisi benar, F = kondisi salah. '
-    f'Simpul keputusan N1, N3, N4, N6 memakai operator || sehingga cabang benar masing-masing menjadi simpul terpisah.</text>')
+add('<text x="24" y="1075" font-size="12" fill="#6b7a72">Ya = kondisi benar, Tidak = kondisi salah. '
+    'Empat kondisi memakai operator || sehingga cabang benar masing-masing menjadi simpul terpisah.</text>')
 
 add("</svg>")
 

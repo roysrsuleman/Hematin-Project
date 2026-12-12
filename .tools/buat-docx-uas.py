@@ -421,29 +421,33 @@ make_table(
 # --- 2. CFG ----------------------------------------------------------------
 h2("2. Graf alur kontrol dan kompleksitas")
 h3("2.1 Graf alur kontrol (CFG) bernomor")
-para("Graf disusun langsung dari kode pada bagian 1.1. Setiap kondisi yang dihubungkan operator "
-     "`||` dipecah menjadi dua simpul keputusan agar cabang benar masing-masing dapat dirujuk. "
-     "Simpul yang memuat `return` digambar terpisah (N2, N5, N9, N10) karena eksekusi berhenti di situ.")
+para("Graf disusun langsung dari kode pada bagian 1.1, mengikuti cara pada panduan: setiap simpul "
+     "diberi nomor, penomoran dimulai dari simpul **Masuk** (N1) dan diakhiri simpul **Keluar** (N12), "
+     "serta setiap panah keluar dari simpul keputusan diberi label **Ya** atau **Tidak**. Kondisi yang "
+     "dihubungkan operator `||` dipecah menjadi dua simpul keputusan agar cabang benar masing-masing "
+     "dapat dirujuk. Simpul yang memuat `return` digambar terpisah (N3, N6, N9, N11) karena eksekusi "
+     "berhenti di situ.")
 figure("laporan/cfg-status.png",
-       "Gambar 1. CFG `PeriodSummary::status()`. T = kondisi benar, F = kondisi salah. N1–N8 adalah "
-       "simpul keputusan, N2/N5/N9/N10 adalah simpul hasil (`return`), dan N11 adalah simpul keluar.",
+       "Gambar 1. CFG `PeriodSummary::status()`. N1 = Masuk, N2/N4/N5/N7/N8/N10 = simpul keputusan, "
+       "N3/N6/N9/N11 = simpul hasil (`return`), N12 = Keluar. Ya = kondisi benar, Tidak = kondisi salah.",
        width_cm=15.0)
 
 h3("2.2 Daftar simpul")
 make_table(
     ["Simpul", "Isi", "Baris", "Keterangan"],
     [
-        ["N1", "`allowance <= 0`", "123", "Keputusan 1 (bagian kiri `||`)"],
-        ["N2", "`return 'boros'`", "124, 132", "Hasil boros dari N1, N3, atau N7"],
-        ["N3", "`remaining() < 0`", "123", "Keputusan 2 (bagian kanan `||`)"],
-        ["N4", "`elapsedDays() === 0`", "127", "Keputusan 3"],
-        ["N5", "`return 'aman'`", "128, 139", "Hasil aman dari N4 atau N6"],
-        ["N6", "`spent === 0`", "127", "Keputusan 4 (bagian kanan `||`)"],
-        ["N7", "`pace() > 1.2`", "131", "Keputusan 5"],
-        ["N8", "`pace() >= 1.0`", "135", "Keputusan 6"],
-        ["N9", "`return 'waspada'`", "136", "Hasil waspada dari N8"],
-        ["N10", "`return 'aman'`", "139", "Jalur lolos semua pemeriksaan"],
-        ["N11", "keluar fungsi", "140", "Semua `return` berakhir di sini"],
+        ["N1", "masuk fungsi", "121", "Simpul Masuk"],
+        ["N2", "`allowance <= 0`", "123", "Keputusan 1 (bagian kiri `||`)"],
+        ["N3", "`return 'boros'`", "124, 132", "Hasil boros dari N2, N4, atau N8"],
+        ["N4", "`remaining() < 0`", "123", "Keputusan 2 (bagian kanan `||`)"],
+        ["N5", "`elapsedDays() === 0`", "127", "Keputusan 3"],
+        ["N6", "`return 'aman'`", "128", "Hasil aman dari N5 atau N7"],
+        ["N7", "`spent === 0`", "127", "Keputusan 4 (bagian kanan `||`)"],
+        ["N8", "`pace() > 1.2`", "131", "Keputusan 5"],
+        ["N9", "`return 'waspada'`", "136", "Hasil waspada dari N10"],
+        ["N10", "`pace() >= 1.0`", "135", "Keputusan 6"],
+        ["N11", "`return 'aman'`", "139", "Jalur lolos semua pemeriksaan"],
+        ["N12", "keluar fungsi", "140", "Simpul Keluar, tujuan semua `return`"],
     ],
     widths=[1.6, 5.4, 2.4, 8.4],
     size=8.6,
@@ -451,10 +455,10 @@ make_table(
 
 h3("2.3 Kompleksitas siklomatik")
 pre_block([
-    "N = 11 simpul   (6 keputusan + 3 simpul hasil + 1 hasil akhir + 1 keluar)",
-    "E = 16 sisi     (12 sisi keluar dari 6 keputusan + 4 sisi menuju N11)",
+    "N = 12 simpul   (1 masuk + 6 keputusan + 4 hasil + 1 keluar)",
+    "E = 17 sisi     (12 sisi keluar dari 6 keputusan + 4 sisi menuju N12 + 1 sisi masuk)",
     "",
-    "V(G) = E - N + 2 = 16 - 11 + 2 = 7",
+    "V(G) = E - N + 2 = 17 - 12 + 2 = 7",
     "Periksa silang: V(G) = P + 1 = 6 + 1 = 7",
 ])
 para("Jadi ada **tujuh jalur independen** yang harus diuji. Tabel sisi berikut dipakai sekaligus "
@@ -463,22 +467,23 @@ para("Jadi ada **tujuh jalur independen** yang harus diuji. Tabel sisi berikut d
 make_table(
     ["Sisi", "Dari → ke", "Label", "Pemicu di kode", "Dilalui jalur"],
     [
-        ["E1", "N1 → N2", "T", "jatah ≤ 0", "P1"],
-        ["E2", "N1 → N3", "F", "jatah > 0", "P2–P7"],
-        ["E3", "N3 → N2", "T", "sisa minus", "P2"],
-        ["E4", "N3 → N4", "F", "sisa ≥ 0", "P3–P7"],
-        ["E5", "N4 → N5", "T", "belum ada hari berjalan", "P3"],
-        ["E6", "N4 → N6", "F", "hari berjalan > 0", "P4–P7"],
-        ["E7", "N6 → N5", "T", "belum ada pengeluaran", "P4"],
-        ["E8", "N6 → N7", "F", "ada pengeluaran", "P5–P7"],
-        ["E9", "N7 → N2", "T", "laju > 120%", "P5"],
-        ["E10", "N7 → N8", "F", "laju ≤ 120%", "P6–P7"],
-        ["E11", "N8 → N9", "T", "laju ≥ 100%", "P6"],
-        ["E12", "N8 → N10", "F", "laju < 100%", "P7"],
-        ["E13", "N2 → N11", "—", "kembali dari hasil boros", "P1, P2, P5"],
-        ["E14", "N5 → N11", "—", "kembali dari hasil aman", "P3, P4"],
-        ["E15", "N9 → N11", "—", "kembali dari hasil waspada", "P6"],
-        ["E16", "N10 → N11", "—", "kembali dari hasil aman akhir", "P7"],
+        ["E1", "N1 → N2", "—", "memasuki fungsi", "P1–P7"],
+        ["E2", "N2 → N3", "Ya", "jatah ≤ 0", "P1"],
+        ["E3", "N2 → N4", "Tidak", "jatah > 0", "P2–P7"],
+        ["E4", "N4 → N3", "Ya", "sisa minus", "P2"],
+        ["E5", "N4 → N5", "Tidak", "sisa ≥ 0", "P3–P7"],
+        ["E6", "N5 → N6", "Ya", "belum ada hari berjalan", "P3"],
+        ["E7", "N5 → N7", "Tidak", "hari berjalan > 0", "P4–P7"],
+        ["E8", "N7 → N6", "Ya", "belum ada pengeluaran", "P4"],
+        ["E9", "N7 → N8", "Tidak", "ada pengeluaran", "P5–P7"],
+        ["E10", "N8 → N3", "Ya", "laju > 120%", "P5"],
+        ["E11", "N8 → N10", "Tidak", "laju ≤ 120%", "P6–P7"],
+        ["E12", "N10 → N9", "Ya", "laju ≥ 100%", "P6"],
+        ["E13", "N10 → N11", "Tidak", "laju < 100%", "P7"],
+        ["E14", "N3 → N12", "—", "kembali dari hasil boros", "P1, P2, P5"],
+        ["E15", "N6 → N12", "—", "kembali dari hasil aman", "P3, P4"],
+        ["E16", "N9 → N12", "—", "kembali dari hasil waspada", "P6"],
+        ["E17", "N11 → N12", "—", "kembali dari hasil aman akhir", "P7"],
     ],
     widths=[1.4, 3.2, 1.6, 7.2, 4.4],
     size=8.6,
@@ -490,24 +495,24 @@ para("Setiap jalur menambahkan minimal satu sisi yang belum tercakup jalur sebel
 make_table(
     ["Jalur", "Urutan simpul", "Sisi baru", "Kondisi yang dijalankan"],
     [
-        ["P1", "N1 → N2 → N11", "E1, E13", "Jatah nol."],
-        ["P2", "N1 → N3 → N2 → N11", "E3", "Jatah positif, sisa uang minus."],
-        ["P3", "N1 → N3 → N4 → N5 → N11", "E5, E14", "Periode belum dimulai, belum ada hari berjalan."],
-        ["P4", "N1 → N3 → N4 → N6 → N5 → N11", "E7", "Periode berjalan, belum ada pengeluaran."],
-        ["P5", "N1 → N3 → N4 → N6 → N7 → N2 → N11", "E9", "Laju > 120% tetapi sisa masih positif."],
-        ["P6", "N1 → N3 → N4 → N6 → N7 → N8 → N9 → N11", "E11, E15", "Laju 100%–120%."],
-        ["P7", "N1 → N3 → N4 → N6 → N7 → N8 → N10 → N11", "E12, E16", "Laju < 100%."],
+        ["P1", "N1 → N2 → N3 → N12", "E1, E2, E14", "Jatah nol."],
+        ["P2", "N1 → N2 → N4 → N3 → N12", "E4", "Jatah positif, sisa uang minus."],
+        ["P3", "N1 → N2 → N4 → N5 → N6 → N12", "E6", "Periode belum dimulai, belum ada hari berjalan."],
+        ["P4", "N1 → N2 → N4 → N5 → N7 → N6 → N12", "E8", "Periode berjalan, belum ada pengeluaran."],
+        ["P5", "N1 → N2 → N4 → N5 → N7 → N8 → N3 → N12", "E10", "Laju > 120% tetapi sisa masih positif."],
+        ["P6", "N1 → N2 → N4 → N5 → N7 → N8 → N10 → N9 → N12", "E12, E16", "Laju 100%–120%."],
+        ["P7", "N1 → N2 → N4 → N5 → N7 → N8 → N10 → N11 → N12", "E13, E17", "Laju < 100%."],
     ],
     widths=[1.2, 6.6, 2.8, 7.2],
     size=8.6,
 )
 note_box([
-    "**Mengapa P2 dan P5 harus dibedakan.** Keduanya menghasilkan `'boros'`, tetapi P2 keluar lebih "
-    "awal di N3 sehingga laju tidak pernah diperiksa, sedangkan P5 baru menghasilkan boros di N7. "
+    "**Mengapa P2 dan P5 harus dibedakan.** Keduanya menghasilkan `'boros'`, tetapi P2 sudah keluar "
+    "di N4 sehingga laju tidak pernah diperiksa, sedangkan P5 baru menghasilkan boros di N8. "
     "Pemilihan datanya pun berbeda: P2 memakai pengeluaran yang melebihi jatah (sisa minus), P5 "
     "memakai pengeluaran yang masih di bawah jatah tetapi lajunya terlalu cepat. Hal yang sama "
-    "berlaku untuk P4 dan P7: keduanya `'aman'`, tetapi P4 berhenti di N6 (belum ada pengeluaran) "
-    "sedangkan P7 lolos sampai N10.",
+    "berlaku untuk P4 dan P7: keduanya `'aman'`, tetapi P4 berhenti di N7 (belum ada pengeluaran) "
+    "sedangkan P7 lolos sampai N11.",
 ])
 
 # --- 3. Jalur dan hasil uji ------------------------------------------------
@@ -515,7 +520,8 @@ h2("3. Jalur dan hasil uji")
 h3("3.1 Cara eksekusi")
 para("Ketujuh jalur dijalankan lewat pengujian unit pada salinan proyek, dengan berkas "
      "`tests/Unit/PeriodSummaryStatusTest.php`. Objek `PeriodSummary` dibangun langsung dengan "
-     "tanggal tetap agar hasil dapat diulang kapan pun:")
+     "tanggal tetap agar hasil dapat diulang kapan pun. Lingkup pengujian hanya fungsi `status()`; "
+     "fungsi bantu yang dipanggilnya dihitung sebagai bagian dari jalur, bukan diuji terpisah.")
 pre_block([
     "periode      : 7 - 13 Desember 2026 (Senin-Minggu)",
     "hari ini     : 10 Desember 2026",
@@ -526,14 +532,16 @@ pre_block([
     "perintah     : php artisan test --filter=PeriodSummaryStatusTest",
     "hasil        : 14 passed (56 assertions), 0 gagal",
     "log lengkap  : bukti/uas-log-uji-jalur.txt",
+    "penyebut     : 17 sisi CFG (tabel 2.3) dan 12 simpul (tabel 2.2)",
 ])
 para("Mesin PHP pada lingkungan ini tidak memasang pengukur cakupan (*xdebug*/*pcov*), sehingga "
-     "cabang yang dilewati dibuktikan dengan tiga cara yang saling menguatkan:")
+     "cakupan dihitung manual dengan rumus *sisi dilalui ÷ total sisi × 100%*, dan cabang yang "
+     "dilewati dibuktikan dengan tiga cara yang saling menguatkan:")
 numbered([
     "setiap uji memeriksa nilai tiap predikat (`allowance`, `remaining()`, `elapsedDays()`, "
-    "`spent`, `pace()`) sehingga kombinasi benar/salah pada N1–N8 dapat dibaca langsung;",
+    "`spent`, `pace()`) sehingga kombinasi Ya/Tidak pada N2–N10 dapat dibaca langsung;",
     "dua jalur `'boros'` menghasilkan pesan berbeda (`statusMessage()` memeriksa "
-    "`remaining() < 0`), yang menandai apakah eksekusi berhenti di N3 atau di N7;",
+    "`remaining() < 0`), yang menandai apakah eksekusi berhenti di N4 atau di N8;",
     "badge pada antarmuka diperiksa lewat tangkapan layar (bagian 3.4).",
 ])
 
@@ -545,7 +553,7 @@ make_table(
         ["1", "P1", "jatah Rp0, pengeluaran Rp0", "`boros`; sisa Rp0",
          "`boros`; sisa Rp0; laju 0,0 (tidak dihitung karena jatah tidak valid)", "Lulus"],
         ["2", "P2", "jatah Rp300.000, pengeluaran Rp320.000", "`boros` lewat “sisa minus”",
-         "`boros`; sisa −Rp20.000; pesan “Jatah periode ini sudah terlewati…” (cabang N3, bukan N7)",
+         "`boros`; sisa −Rp20.000; pesan “Jatah periode ini sudah terlewati…” (cabang N4, bukan N8)",
          "Lulus"],
         ["3", "P3", "jatah Rp300.000, pengeluaran Rp0, hari ini 6 Des (sebelum periode)",
          "`aman` karena belum ada hari berjalan",
@@ -567,15 +575,15 @@ make_table(
 )
 
 h3("3.3 Hasil uji tambahan pada nilai tepat di batas")
-para("Tujuh kasus tambahan memastikan ambang N7 (`>`) dan N8 (`>=`) tidak tertukar. Tanggal sama "
+para("Tujuh kasus tambahan memastikan ambang N8 (`>`) dan N10 (`>=`) tidak tertukar. Tanggal sama "
      "(hari ke-4 dari 7), jatah Rp350.000 sehingga laju ideal Rp200.000.")
 make_table(
     ["No", "Masukan", "Hasil yang diharapkan", "Hasil aktual", "Status"],
     [
         ["B1", "Rp200.000 (laju tepat 100%)", "`waspada`", "`waspada`", "Lulus"],
         ["B2", "Rp199.999 (laju 99,9995%)", "`aman`", "`aman`", "Lulus"],
-        ["B3", "Rp240.000 (laju tepat 120%)", "`waspada`", "`waspada` (N7 memakai `>`)", "Lulus"],
-        ["B4", "Rp240.001 (laju 120,0005%)", "`boros`", "`boros` lewat N7", "Lulus"],
+        ["B3", "Rp240.000 (laju tepat 120%)", "`waspada`", "`waspada` (N8 memakai `>`)", "Lulus"],
+        ["B4", "Rp240.001 (laju 120,0005%)", "`boros`", "`boros` lewat N8", "Lulus"],
         ["B5", "Rp350.000 = jatah (sisa Rp0)", "`boros` lewat laju, bukan “sisa minus”",
          "`boros`; sisa Rp0; pesan laju", "Lulus"],
         ["B6", "hari terakhir (13 Des), Rp350.000 = jatah",
@@ -627,38 +635,44 @@ make_table(
 )
 
 h3("3.5 Jalur yang tidak dapat dijalankan lewat antarmuka")
+para("Panduan membedakan tiga sebab jalur tidak tercapai: data ujinya belum ada, jalur mustahil pada "
+     "konfigurasi tertentu, dan aturan wajib yang terhalang. Pada fungsi ini hanya sebab kedua yang "
+     "terjadi, yaitu konfigurasi antarmuka HEMATIN tidak dapat menghasilkan masukan untuk dua jalur:")
 make_table(
-    ["Jalur", "Alasan berdasarkan kode", "Cara pembuktian"],
+    ["Jalur", "Alasan berdasarkan kode", "Sebab menurut panduan", "Cara pembuktian"],
     [
         ["P1", "Jatah tidak mungkin ≤ 0 dari antarmuka. Formulir pengaturan jatah dan validasi "
                "server (`SettingController`, baris 17–18) menetapkan `min:10000`, dan kartu selalu "
-               "dibangun dari `Setting::current()`. Nilai 0 hanya bisa muncul bila objek dibuat "
-               "langsung.", "Uji unit (baris 1 tabel 3.2)"],
+               "dibangun dari `Setting::current()`.", "Jalur mustahil pada konfigurasi antarmuka",
+         "Uji unit dengan objek langsung (baris 1 tabel 3.2)"],
         ["P3", "`elapsedDays()` bernilai 0 hanya bila hari ini sebelum tanggal mulai. "
                "`SpendingAnalyzer::summaries()` selalu memakai `today` sebagai acuan dan membangun "
-               "periode minggu/bulan yang memuat hari ini, sehingga keadaan itu tidak pernah terjadi "
-               "pada kartu yang ditampilkan.", "Uji unit dengan tanggal tetap (baris 3 tabel 3.2)"],
+               "periode yang memuat hari ini.", "Jalur mustahil pada konfigurasi antarmuka",
+         "Uji unit dengan tanggal tetap (baris 3 tabel 3.2)"],
     ],
-    widths=[1.2, 11.6, 5.0],
-    size=8.6,
+    widths=[1.1, 7.5, 4.4, 4.8],
+    size=8.4,
 )
 note_box([
     "**Batas pengujian pada tanggal ini.** Jalur P5 tidak mungkin muncul pada kartu *mingguan* saat "
     "pengujian, karena hari ke-6 dari 7 berarti sisa yang masih positif membatasi laju maksimum pada "
     "7 ÷ 6 = 116,7%, di bawah ambang 120%. Karena itu P5 dibuktikan pada kartu *bulanan* (hari ke-12 "
-    "dari 31), yang laju maksimumnya masih 258%. Dengan cara yang sama, P3 hanya dapat dicapai dengan "
-    "tanggal tetap pada uji unit. Kedua hal ini ditulis agar cakupan yang dilaporkan tidak "
-    "dilebih-lebihkan.",
+    "dari 31), yang laju maksimumnya masih 258%. Tidak ada jalur yang terhalang oleh aturan wajib, "
+    "dan seluruh data uji pada tabel 3.2 serta 3.3 tersedia. Konfigurasi untuk mengulang hasil "
+    "(tanggal, jatah, pengeluaran) tercantum pada bagian 3.1 dan 3.4.",
 ])
 
 h3("3.6 Cakupan")
+para("Cakupan dihitung dari jalur yang benar-benar dieksekusi pada tabel 3.2: *sisi dilalui ÷ total "
+     "sisi × 100%* = 17 ÷ 17 × 100% = **100%**.")
 make_table(
     ["Ukuran", "Hasil", "Dasar"],
     [
-        ["Cakupan simpul", "11 dari 11 (100%)", "Ketujuh jalur melewati setiap simpul N1–N11 minimal sekali."],
-        ["Cakupan sisi", "16 dari 16 (100%)", "Setiap sisi E1–E16 pada tabel 2.3 dilalui minimal satu "
+        ["Cakupan simpul", "12 dari 12 (100%)", "Ketujuh jalur melewati setiap simpul N1–N12 minimal sekali."],
+        ["Cakupan sisi", "17 dari 17 (100%)", "Setiap sisi E1–E17 pada tabel 2.3 dilalui minimal satu "
                                              "jalur yang dieksekusi."],
         ["Cakupan jalur basis", "7 dari 7 (100%)", "Sama dengan V(G) hasil perhitungan bagian 2.3."],
+        ["Jalur lengkap berbeda", "7 jalur", "P1–P7 pada tabel 3.2, ditambah 7 kasus batas pada tabel 3.3."],
         ["Kasus nilai batas", "7 kasus, semua lulus", "Tabel 3.3, termasuk laju tepat 100% dan tepat 120%."],
     ],
     widths=[3.8, 4.2, 9.8],

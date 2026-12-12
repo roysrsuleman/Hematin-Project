@@ -142,100 +142,107 @@ pengeluaran dibagi rata sepanjang periode.</p>
 <h2>2. Graf alur kontrol dan kompleksitas</h2>
 
 <h3>2.1 Graf alur kontrol (CFG) bernomor</h3>
-<p>Graf disusun langsung dari kode pada bagian 1.1. Setiap kondisi yang dihubungkan operator
-<code>||</code> dipecah menjadi dua simpul keputusan agar cabang benar masing-masing dapat dirujuk.
-Simpul yang memuat <code>return</code> digambar terpisah (N2, N5, N9, N10) karena eksekusi berhenti
-di situ.</p>
+<p>Graf disusun langsung dari kode pada bagian 1.1, mengikuti cara pada panduan: setiap simpul diberi
+nomor, penomoran dimulai dari simpul <strong>Masuk</strong> (N1) dan diakhiri simpul
+<strong>Keluar</strong> (N12), serta setiap panah yang keluar dari simpul keputusan diberi label
+<strong>Ya</strong> atau <strong>Tidak</strong>. Kondisi yang dihubungkan operator <code>||</code>
+dipecah menjadi dua simpul keputusan agar cabang benar masing-masing dapat dirujuk. Simpul yang
+memuat <code>return</code> digambar terpisah (N3, N6, N9, N11) karena eksekusi berhenti di situ.</p>
 
 <figure class="cfg">
-    <img src="cfg-status.svg" alt="CFG fungsi PeriodSummary::status dengan sebelas simpul bernomor">
-    <figcaption>Gambar 1. CFG <code>PeriodSummary::status()</code>. T = kondisi benar, F = kondisi
-    salah. N1–N8 adalah simpul keputusan, N2/N5/N9/N10 adalah simpul hasil (<code>return</code>),
-    dan N11 adalah simpul keluar.</figcaption>
+    <img src="cfg-status.svg" alt="CFG fungsi PeriodSummary::status dengan dua belas simpul bernomor">
+    <figcaption>Gambar 1. CFG <code>PeriodSummary::status()</code>. N1 = Masuk, N2/N4/N5/N7/N8/N10 =
+    simpul keputusan, N3/N6/N9/N11 = simpul hasil (<code>return</code>), N12 = Keluar.
+    Ya = kondisi benar, Tidak = kondisi salah.</figcaption>
 </figure>
 
 <h3>2.2 Daftar simpul</h3>
 <table>
-    <thead><tr><th style="width:8%">Simpul</th><th style="width:40%">Isi</th><th style="width:10%">Baris</th><th>Keterangan</th></tr></thead>
+    <thead><tr><th style="width:8%">Simpul</th><th style="width:34%">Isi</th><th style="width:10%">Baris</th><th>Keterangan</th></tr></thead>
     <tbody>
-        <tr><td>N1</td><td><code>allowance &lt;= 0</code></td><td>123</td><td>Keputusan 1 (bagian kiri <code>||</code>)</td></tr>
-        <tr><td>N2</td><td><code>return 'boros'</code></td><td>124, 132</td><td>Hasil boros dari N1, N3, atau N7</td></tr>
-        <tr><td>N3</td><td><code>remaining() &lt; 0</code></td><td>123</td><td>Keputusan 2 (bagian kanan <code>||</code>)</td></tr>
-        <tr><td>N4</td><td><code>elapsedDays() === 0</code></td><td>127</td><td>Keputusan 3</td></tr>
-        <tr><td>N5</td><td><code>return 'aman'</code></td><td>128, 139</td><td>Hasil aman dari N4 atau N6</td></tr>
-        <tr><td>N6</td><td><code>spent === 0</code></td><td>127</td><td>Keputusan 4 (bagian kanan <code>||</code>)</td></tr>
-        <tr><td>N7</td><td><code>pace() &gt; 1.2</code></td><td>131</td><td>Keputusan 5</td></tr>
-        <tr><td>N8</td><td><code>pace() &gt;= 1.0</code></td><td>135</td><td>Keputusan 6</td></tr>
-        <tr><td>N9</td><td><code>return 'waspada'</code></td><td>136</td><td>Hasil waspada dari N8</td></tr>
-        <tr><td>N10</td><td><code>return 'aman'</code></td><td>139</td><td>Jalur lolos semua pemeriksaan</td></tr>
-        <tr><td>N11</td><td>keluar fungsi</td><td>140</td><td>Semua <code>return</code> berakhir di sini</td></tr>
+        <tr><td>N1</td><td>masuk fungsi</td><td>121</td><td>Simpul Masuk</td></tr>
+        <tr><td>N2</td><td><code>allowance &lt;= 0</code></td><td>123</td><td>Keputusan 1 (bagian kiri <code>||</code>)</td></tr>
+        <tr><td>N3</td><td><code>return 'boros'</code></td><td>124, 132</td><td>Hasil boros dari N2, N4, atau N8</td></tr>
+        <tr><td>N4</td><td><code>remaining() &lt; 0</code></td><td>123</td><td>Keputusan 2 (bagian kanan <code>||</code>)</td></tr>
+        <tr><td>N5</td><td><code>elapsedDays() === 0</code></td><td>127</td><td>Keputusan 3</td></tr>
+        <tr><td>N6</td><td><code>return 'aman'</code></td><td>128</td><td>Hasil aman dari N5 atau N7</td></tr>
+        <tr><td>N7</td><td><code>spent === 0</code></td><td>127</td><td>Keputusan 4 (bagian kanan <code>||</code>)</td></tr>
+        <tr><td>N8</td><td><code>pace() &gt; 1.2</code></td><td>131</td><td>Keputusan 5</td></tr>
+        <tr><td>N9</td><td><code>return 'waspada'</code></td><td>136</td><td>Hasil waspada dari N10</td></tr>
+        <tr><td>N10</td><td><code>pace() &gt;= 1.0</code></td><td>135</td><td>Keputusan 6</td></tr>
+        <tr><td>N11</td><td><code>return 'aman'</code></td><td>139</td><td>Jalur lolos semua pemeriksaan</td></tr>
+        <tr><td>N12</td><td>keluar fungsi</td><td>140</td><td>Simpul Keluar, tujuan semua <code>return</code></td></tr>
     </tbody>
 </table>
 
 <h3>2.3 Kompleksitas siklomatik</h3>
-<pre>N = 11 simpul   (6 keputusan + 3 simpul hasil + 1 hasil akhir + 1 keluar)
-E = 16 sisi     (12 sisi keluar dari 6 keputusan + 4 sisi menuju N11)
+<pre>N = 12 simpul   (1 masuk + 6 keputusan + 4 hasil + 1 keluar)
+E = 17 sisi     (12 sisi keluar dari 6 keputusan + 4 sisi menuju N12 + 1 sisi masuk)
 
-V(G) = E − N + 2 = 16 − 11 + 2 = 7
+V(G) = E − N + 2 = 17 − 12 + 2 = 7
 Periksa silang: V(G) = P + 1 = 6 + 1 = 7</pre>
 
 <p>Jadi ada <strong>tujuh jalur independen</strong> yang harus diuji. Tabel sisi berikut dipakai
-sekaligus sebagai kendali cakupan: sebuah jalur dianggap menambah cakupan hanya bila melewati sisi
-yang belum pernah dilalui jalur sebelumnya.</p>
+sekaligus sebagai kendali cakupan: jalur berikutnya dianggap menambah cakupan hanya bila melewati
+sisi yang belum dilalui jalur sebelumnya.</p>
 
 <table class="boleh-pecah">
     <thead><tr><th style="width:8%">Sisi</th><th style="width:22%">Dari → ke</th><th style="width:12%">Label</th><th style="width:26%">Pemicu di kode</th><th>Dilalui jalur</th></tr></thead>
     <tbody>
-        <tr><td>E1</td><td>N1 → N2</td><td>T</td><td>jatah ≤ 0</td><td>P1</td></tr>
-        <tr><td>E2</td><td>N1 → N3</td><td>F</td><td>jatah &gt; 0</td><td>P2–P7</td></tr>
-        <tr><td>E3</td><td>N3 → N2</td><td>T</td><td>sisa minus</td><td>P2</td></tr>
-        <tr><td>E4</td><td>N3 → N4</td><td>F</td><td>sisa ≥ 0</td><td>P3–P7</td></tr>
-        <tr><td>E5</td><td>N4 → N5</td><td>T</td><td>belum ada hari berjalan</td><td>P3</td></tr>
-        <tr><td>E6</td><td>N4 → N6</td><td>F</td><td>hari berjalan &gt; 0</td><td>P4–P7</td></tr>
-        <tr><td>E7</td><td>N6 → N5</td><td>T</td><td>belum ada pengeluaran</td><td>P4</td></tr>
-        <tr><td>E8</td><td>N6 → N7</td><td>F</td><td>ada pengeluaran</td><td>P5–P7</td></tr>
-        <tr><td>E9</td><td>N7 → N2</td><td>T</td><td>laju &gt; 120%</td><td>P5</td></tr>
-        <tr><td>E10</td><td>N7 → N8</td><td>F</td><td>laju ≤ 120%</td><td>P6–P7</td></tr>
-        <tr><td>E11</td><td>N8 → N9</td><td>T</td><td>laju ≥ 100%</td><td>P6</td></tr>
-        <tr><td>E12</td><td>N8 → N10</td><td>F</td><td>laju &lt; 100%</td><td>P7</td></tr>
-        <tr><td>E13</td><td>N2 → N11</td><td>—</td><td>kembali dari hasil boros</td><td>P1, P2, P5</td></tr>
-        <tr><td>E14</td><td>N5 → N11</td><td>—</td><td>kembali dari hasil aman</td><td>P3, P4</td></tr>
-        <tr><td>E15</td><td>N9 → N11</td><td>—</td><td>kembali dari hasil waspada</td><td>P6</td></tr>
-        <tr><td>E16</td><td>N10 → N11</td><td>—</td><td>kembali dari hasil aman akhir</td><td>P7</td></tr>
+        <tr><td>E1</td><td>N1 → N2</td><td>—</td><td>memasuki fungsi</td><td>P1–P7</td></tr>
+        <tr><td>E2</td><td>N2 → N3</td><td>Ya</td><td>jatah ≤ 0</td><td>P1</td></tr>
+        <tr><td>E3</td><td>N2 → N4</td><td>Tidak</td><td>jatah &gt; 0</td><td>P2–P7</td></tr>
+        <tr><td>E4</td><td>N4 → N3</td><td>Ya</td><td>sisa minus</td><td>P2</td></tr>
+        <tr><td>E5</td><td>N4 → N5</td><td>Tidak</td><td>sisa ≥ 0</td><td>P3–P7</td></tr>
+        <tr><td>E6</td><td>N5 → N6</td><td>Ya</td><td>belum ada hari berjalan</td><td>P3</td></tr>
+        <tr><td>E7</td><td>N5 → N7</td><td>Tidak</td><td>hari berjalan &gt; 0</td><td>P4–P7</td></tr>
+        <tr><td>E8</td><td>N7 → N6</td><td>Ya</td><td>belum ada pengeluaran</td><td>P4</td></tr>
+        <tr><td>E9</td><td>N7 → N8</td><td>Tidak</td><td>ada pengeluaran</td><td>P5–P7</td></tr>
+        <tr><td>E10</td><td>N8 → N3</td><td>Ya</td><td>laju &gt; 120%</td><td>P5</td></tr>
+        <tr><td>E11</td><td>N8 → N10</td><td>Tidak</td><td>laju ≤ 120%</td><td>P6–P7</td></tr>
+        <tr><td>E12</td><td>N10 → N9</td><td>Ya</td><td>laju ≥ 100%</td><td>P6</td></tr>
+        <tr><td>E13</td><td>N10 → N11</td><td>Tidak</td><td>laju &lt; 100%</td><td>P7</td></tr>
+        <tr><td>E14</td><td>N3 → N12</td><td>—</td><td>kembali dari hasil boros</td><td>P1, P2, P5</td></tr>
+        <tr><td>E15</td><td>N6 → N12</td><td>—</td><td>kembali dari hasil aman</td><td>P3, P4</td></tr>
+        <tr><td>E16</td><td>N9 → N12</td><td>—</td><td>kembali dari hasil waspada</td><td>P6</td></tr>
+        <tr><td>E17</td><td>N11 → N12</td><td>—</td><td>kembali dari hasil aman akhir</td><td>P7</td></tr>
     </tbody>
 </table>
 
 <h3>2.4 Tujuh jalur independen</h3>
-<p>Setiap jalur menambahkan minimal satu sisi yang belum tercakup jalur sebelumnya, sesuai urutan
-pemilihan pada <em>basis path testing</em>.</p>
-<table>
-    <thead><tr><th style="width:7%">Jalur</th><th style="width:32%">Urutan simpul</th><th style="width:14%">Sisi baru</th><th>Kondisi yang dijalankan</th></tr></thead>
+<p>Mulai dari P1, setiap jalur berikutnya dipilih agar menambah minimal satu sisi yang belum
+tercakup jalur sebelumnya. Setiap pasangan nomor pada kolom urutan simpul terhubung oleh panah pada
+Gambar 1.</p>
+<table class="boleh-pecah">
+    <thead><tr><th style="width:7%">Jalur</th><th style="width:34%">Urutan simpul</th><th style="width:14%">Sisi baru</th><th>Kondisi yang dijalankan</th></tr></thead>
     <tbody>
-        <tr><td>P1</td><td>N1 → N2 → N11</td><td>E1, E13</td><td>Jatah nol.</td></tr>
-        <tr><td>P2</td><td>N1 → N3 → N2 → N11</td><td>E3</td><td>Jatah positif, sisa uang minus.</td></tr>
-        <tr><td>P3</td><td>N1 → N3 → N4 → N5 → N11</td><td>E5, E14</td><td>Periode belum dimulai, belum ada hari berjalan.</td></tr>
-        <tr><td>P4</td><td>N1 → N3 → N4 → N6 → N5 → N11</td><td>E7</td><td>Periode berjalan, belum ada pengeluaran.</td></tr>
-        <tr><td>P5</td><td>N1 → N3 → N4 → N6 → N7 → N2 → N11</td><td>E9</td><td>Laju &gt; 120% tetapi sisa masih positif.</td></tr>
-        <tr><td>P6</td><td>N1 → N3 → N4 → N6 → N7 → N8 → N9 → N11</td><td>E11, E15</td><td>Laju 100%–120%.</td></tr>
-        <tr><td>P7</td><td>N1 → N3 → N4 → N6 → N7 → N8 → N10 → N11</td><td>E12, E16</td><td>Laju &lt; 100%.</td></tr>
+        <tr><td>P1</td><td>N1 → N2 → N3 → N12</td><td>E1, E2, E14</td><td>Jatah nol.</td></tr>
+        <tr><td>P2</td><td>N1 → N2 → N4 → N3 → N12</td><td>E4</td><td>Jatah positif, sisa uang minus.</td></tr>
+        <tr><td>P3</td><td>N1 → N2 → N4 → N5 → N6 → N12</td><td>E6</td><td>Periode belum dimulai, belum ada hari berjalan.</td></tr>
+        <tr><td>P4</td><td>N1 → N2 → N4 → N5 → N7 → N6 → N12</td><td>E8</td><td>Periode berjalan, belum ada pengeluaran.</td></tr>
+        <tr><td>P5</td><td>N1 → N2 → N4 → N5 → N7 → N8 → N3 → N12</td><td>E10</td><td>Laju &gt; 120% tetapi sisa masih positif.</td></tr>
+        <tr><td>P6</td><td>N1 → N2 → N4 → N5 → N7 → N8 → N10 → N9 → N12</td><td>E12, E16</td><td>Laju 100%–120%.</td></tr>
+        <tr><td>P7</td><td>N1 → N2 → N4 → N5 → N7 → N8 → N10 → N11 → N12</td><td>E13, E17</td><td>Laju &lt; 100%.</td></tr>
     </tbody>
 </table>
 
 <div class="note">
     <strong>Mengapa P2 dan P5 harus dibedakan.</strong> Keduanya menghasilkan <code>'boros'</code>,
-    tetapi P2 keluar lebih awal di N3 sehingga laju tidak pernah diperiksa, sedangkan P5 baru
-    menghasilkan boros di N7. Pemilihan datanya pun berbeda: P2 memakai pengeluaran yang melebihi
-    jatah (sisa minus), P5 memakai pengeluaran yang masih di bawah jatah tetapi lajunya terlalu cepat.
-    Hal yang sama berlaku untuk P4 dan P7: keduanya <code>'aman'</code>, tetapi P4 berhenti di N6
-    (belum ada pengeluaran) sedangkan P7 lolos sampai N10.
+    tetapi P2 sudah keluar di N4 sehingga laju tidak pernah diperiksa, sedangkan P5 baru menghasilkan
+    boros di N8. Pemilihan datanya pun berbeda: P2 memakai pengeluaran yang melebihi jatah (sisa
+    minus), P5 memakai pengeluaran yang masih di bawah jatah tetapi lajunya terlalu cepat. Hal yang
+    sama berlaku untuk P4 dan P7: keduanya <code>'aman'</code>, tetapi P4 berhenti di N7 (belum ada
+    pengeluaran) sedangkan P7 lolos sampai N11.
 </div>
 
 <h2>3. Jalur dan hasil uji</h2>
 
-<h3>3.1 Cara eksekusi</h3>
+<h3>3.1 Alat, lingkup, dan cara eksekusi</h3>
 <p>Ketujuh jalur dijalankan lewat pengujian unit pada salinan proyek, dengan berkas
 <code>tests/Unit/PeriodSummaryStatusTest.php</code>. Objek <code>PeriodSummary</code> dibangun
-langsung dengan tanggal tetap agar hasil dapat diulang kapan pun:</p>
+langsung dengan tanggal tetap agar hasil dapat diulang kapan pun. Lingkup pengujian hanya fungsi
+<code>status()</code>; fungsi bantu yang dipanggilnya dihitung sebagai bagian dari jalur, bukan
+diuji terpisah.</p>
 
 <pre>periode      : 7 – 13 Desember 2026 (Senin–Minggu)
 hari ini     : 10 Desember 2026
@@ -245,22 +252,25 @@ laju ideal   : jatah × 4 ÷ 7        (jatah Rp350.000 → Rp200.000)
 
 perintah     : php artisan test --filter=PeriodSummaryStatusTest
 hasil        : 14 passed (56 assertions), 0 gagal
-log lengkap  : bukti/uas-log-uji-jalur.txt</pre>
+log lengkap  : bukti/uas-log-uji-jalur.txt
+penyebut     : 17 sisi CFG (tabel 2.3) dan 12 simpul (tabel 2.2)</pre>
 
 <p>Mesin PHP pada lingkungan ini tidak memasang pengukur cakupan (<em>xdebug</em>/<em>pcov</em>),
-sehingga cabang yang dilewati dibuktikan dengan tiga cara yang saling menguatkan:</p>
+sehingga cakupan dihitung manual dengan rumus <em>sisi dilalui ÷ total sisi × 100%</em>, dan cabang
+yang dilewati dibuktikan dengan tiga cara yang saling menguatkan:</p>
 <ol>
     <li>setiap uji memeriksa nilai tiap predikat (<code>allowance</code>, <code>remaining()</code>,
         <code>elapsedDays()</code>, <code>spent</code>, <code>pace()</code>) sehingga kombinasi
-        benar/salah pada N1–N8 dapat dibaca langsung;</li>
+        Ya/Tidak pada N2–N10 dapat dibaca langsung;</li>
     <li>dua jalur <code>'boros'</code> menghasilkan pesan berbeda
         (<code>statusMessage()</code> memeriksa <code>remaining() &lt; 0</code>), yang menandai apakah
-        eksekusi berhenti di N3 atau di N7;</li>
+        eksekusi berhenti di N4 atau di N8;</li>
     <li>badge pada antarmuka diperiksa lewat tangkapan layar (bagian 3.4).</li>
 </ol>
 
 <h3>3.2 Hasil uji tujuh jalur</h3>
-<p>Hasil yang diharapkan sudah ditetapkan dari aturan pada bagian 1.2 sebelum eksekusi.</p>
+<p>Hasil yang diharapkan sudah ditetapkan dari aturan pada bagian 1.2 sebelum eksekusi, lalu
+dibandingkan dengan hasil aktual.</p>
 
 <div class="blok">
 <table>
@@ -286,7 +296,7 @@ sehingga cabang yang dilewati dibuktikan dengan tiga cara yang saling menguatkan
             <td>2</td><td>P2</td>
             <td>jatah Rp300.000, pengeluaran Rp320.000</td>
             <td><code>boros</code> lewat “sisa minus”</td>
-            <td><code>boros</code>; sisa −Rp20.000; pesan “Jatah periode ini sudah terlewati…” (cabang N3, bukan N7)</td>
+            <td><code>boros</code>; sisa −Rp20.000; pesan “Jatah periode ini sudah terlewati…” (cabang N4, bukan N8)</td>
             <td class="lulus">Lulus</td>
         </tr>
         <tr>
@@ -329,7 +339,7 @@ sehingga cabang yang dilewati dibuktikan dengan tiga cara yang saling menguatkan
 </div>
 
 <h3>3.3 Hasil uji tambahan pada nilai tepat di batas</h3>
-<p>Tujuh kasus tambahan memastikan ambang N7 (<code>&gt;</code>) dan N8 (<code>&gt;=</code>) tidak
+<p>Tujuh kasus tambahan memastikan ambang N8 (<code>&gt;</code>) dan N10 (<code>&gt;=</code>) tidak
 tertukar. Tanggal sama (hari ke-4 dari 7), jatah Rp350.000 sehingga laju ideal Rp200.000.</p>
 
 <table class="boleh-pecah">
@@ -339,26 +349,26 @@ tertukar. Tanggal sama (hari ke-4 dari 7), jatah Rp350.000 sehingga laju ideal R
     <tbody>
         <tr><td>B1</td><td>Rp200.000 (laju tepat 100%)</td><td><code>waspada</code></td><td><code>waspada</code></td><td class="lulus">Lulus</td></tr>
         <tr><td>B2</td><td>Rp199.999 (laju 99,9995%)</td><td><code>aman</code></td><td><code>aman</code></td><td class="lulus">Lulus</td></tr>
-        <tr><td>B3</td><td>Rp240.000 (laju tepat 120%)</td><td><code>waspada</code></td><td><code>waspada</code> (N7 memakai <code>&gt;</code>)</td><td class="lulus">Lulus</td></tr>
-        <tr><td>B4</td><td>Rp240.001 (laju 120,0005%)</td><td><code>boros</code></td><td><code>boros</code> lewat N7</td><td class="lulus">Lulus</td></tr>
+        <tr><td>B3</td><td>Rp240.000 (laju tepat 120%)</td><td><code>waspada</code></td><td><code>waspada</code> (N8 memakai <code>&gt;</code>)</td><td class="lulus">Lulus</td></tr>
+        <tr><td>B4</td><td>Rp240.001 (laju 120,0005%)</td><td><code>boros</code></td><td><code>boros</code> lewat N8</td><td class="lulus">Lulus</td></tr>
         <tr><td>B5</td><td>Rp350.000 = jatah (sisa Rp0)</td><td><code>boros</code> lewat laju, bukan “sisa minus”</td><td><code>boros</code>; sisa Rp0; pesan laju</td><td class="lulus">Lulus</td></tr>
         <tr><td>B6</td><td>hari terakhir (13 Des), Rp350.000 = jatah</td><td><code>waspada</code> (boros hanya bila minus atau laju &gt; 120%)</td><td><code>waspada</code>; sisa Rp0 (pengamatan 2)</td><td class="lulus">Lulus</td></tr>
         <tr><td>B7</td><td>hari ke-2 (8 Des), Rp350.000 = jatah</td><td><code>boros</code> lewat laju</td><td><code>boros</code>; pesan laju</td><td class="lulus">Lulus</td></tr>
     </tbody>
 </table>
 
-<div class="page-break"></div>
 <h3>3.4 Bukti eksekusi pada antarmuka</h3>
 <p>Untuk jalur yang dapat dicapai pengguna, bukti diambil dari kartu ringkasan pada server lokal
-dengan data yang disiapkan khusus. Data disiapkan lewat basis data langsung, lalu halaman dimuat
-ulang tanpa mengubah kode aplikasi. Tanggal pengujian 12 Desember 2026, sehingga kartu mingguan
-berjalan pada hari ke-6 dari 7 dan kartu bulanan pada hari ke-12 dari 31.</p>
+dengan data yang disiapkan khusus. Data disiapkan lewat basis data langsung
+(<code>.tools/uas-siapkan-data.php</code>), lalu halaman dimuat ulang tanpa mengubah kode aplikasi.
+Tanggal pengujian 12 Desember 2026, sehingga kartu mingguan berjalan pada hari ke-6 dari 7 dan kartu
+bulanan pada hari ke-12 dari 31.</p>
 
 <figure class="kartu">
     <img src="../bukti/uas-p2-boros-sisa-minus.png" alt="Kartu mingguan berstatus Boros dengan sisa minus dua puluh ribu">
     <figcaption>Gambar 2. Jalur P2 — jatah Rp350.000, pengeluaran minggu ini Rp370.000. Badge
     <strong>Boros</strong>, sisa −Rp20.000, dan pesan “Jatah periode ini sudah terlewati…” yang hanya
-    keluar dari cabang N3.</figcaption>
+    keluar dari cabang N4.</figcaption>
 </figure>
 
 <figure class="kartu">
@@ -398,23 +408,26 @@ berjalan pada hari ke-6 dari 7 dan kartu bulanan pada hari ke-12 dari 31.</p>
 </table>
 
 <h3>3.5 Jalur yang tidak dapat dijalankan lewat antarmuka</h3>
+<p>Panduan membedakan tiga sebab jalur tidak tercapai: data ujinya belum ada, jalur mustahil pada
+konfigurasi tertentu, dan aturan wajib yang terhalang. Pada fungsi ini hanya sebab kedua yang
+terjadi, yaitu konfigurasi antarmuka HEMATIN tidak dapat menghasilkan masukan untuk dua jalur:</p>
 <table>
-    <thead><tr><th style="width:8%">Jalur</th><th style="width:46%">Alasan berdasarkan kode</th><th>Cara pembuktian</th></tr></thead>
+    <thead><tr><th style="width:8%">Jalur</th><th style="width:44%">Alasan berdasarkan kode</th><th style="width:22%">Sebab menurut panduan</th><th>Cara pembuktian</th></tr></thead>
     <tbody>
         <tr>
             <td>P1</td>
             <td>Jatah tidak mungkin ≤ 0 dari antarmuka. Formulir pengaturan jatah dan validasi server
                 (<code>SettingController</code>, baris 17–18) menetapkan <code>min:10000</code>, dan
-                kartu selalu dibangun dari <code>Setting::current()</code>. Nilai 0 hanya bisa muncul
-                bila objek dibuat langsung.</td>
-            <td>Uji unit (baris 1 tabel 3.2)</td>
+                kartu selalu dibangun dari <code>Setting::current()</code>.</td>
+            <td>Jalur mustahil pada konfigurasi antarmuka</td>
+            <td>Uji unit dengan objek langsung (baris 1 tabel 3.2)</td>
         </tr>
         <tr>
             <td>P3</td>
             <td><code>elapsedDays()</code> bernilai 0 hanya bila hari ini sebelum tanggal mulai.
                 <code>SpendingAnalyzer::summaries()</code> selalu memakai <code>today</code> sebagai
-                acuan dan membangun periode minggu/bulan yang memuat hari ini, sehingga keadaan itu
-                tidak pernah terjadi pada kartu yang ditampilkan.</td>
+                acuan dan membangun periode yang memuat hari ini.</td>
+            <td>Jalur mustahil pada konfigurasi antarmuka</td>
             <td>Uji unit dengan tanggal tetap (baris 3 tabel 3.2)</td>
         </tr>
     </tbody>
@@ -424,18 +437,21 @@ berjalan pada hari ke-6 dari 7 dan kartu bulanan pada hari ke-12 dari 31.</p>
     <strong>Batas pengujian pada tanggal ini.</strong> Jalur P5 tidak mungkin muncul pada kartu
     <em>mingguan</em> saat pengujian, karena hari ke-6 dari 7 berarti sisa yang masih positif
     membatasi laju maksimum pada 7 ÷ 6 = 116,7%, di bawah ambang 120%. Karena itu P5 dibuktikan pada
-    kartu <em>bulanan</em> (hari ke-12 dari 31), yang laju maksimumnya masih 258%. Dengan cara yang
-    sama, P3 hanya dapat dicapai dengan tanggal tetap pada uji unit. Kedua hal ini ditulis agar
-    cakupan yang dilaporkan tidak dilebih-lebihkan.
+    kartu <em>bulanan</em> (hari ke-12 dari 31), yang laju maksimumnya masih 258%. Tidak ada jalur yang
+    terhalang oleh aturan wajib, dan seluruh data uji pada tabel 3.2 serta 3.3 tersedia. Konfigurasi
+    untuk mengulang hasil (tanggal, jatah, pengeluaran) tercantum pada bagian 3.1 dan 3.4.
 </div>
 
 <h3>3.6 Cakupan</h3>
+<p>Cakupan dihitung dari jalur yang benar-benar dieksekusi pada tabel 3.2:
+<em>sisi dilalui ÷ total sisi × 100%</em> = 17 ÷ 17 × 100% = <strong>100%</strong>.</p>
 <table>
     <thead><tr><th style="width:30%">Ukuran</th><th style="width:22%">Hasil</th><th>Dasar</th></tr></thead>
     <tbody>
-        <tr><td>Cakupan simpul</td><td>11 dari 11 (100%)</td><td>Ketujuh jalur melewati setiap simpul N1–N11 minimal sekali.</td></tr>
-        <tr><td>Cakupan sisi</td><td>16 dari 16 (100%)</td><td>Setiap sisi E1–E16 pada tabel 2.3 dilalui minimal satu jalur yang dieksekusi.</td></tr>
+        <tr><td>Cakupan simpul</td><td>12 dari 12 (100%)</td><td>Ketujuh jalur melewati setiap simpul N1–N12 minimal sekali.</td></tr>
+        <tr><td>Cakupan sisi</td><td>17 dari 17 (100%)</td><td>Setiap sisi E1–E17 pada tabel 2.3 dilalui minimal satu jalur yang dieksekusi.</td></tr>
         <tr><td>Cakupan jalur basis</td><td>7 dari 7 (100%)</td><td>Sama dengan V(G) hasil perhitungan bagian 2.3.</td></tr>
+        <tr><td>Jalur lengkap berbeda</td><td>7 jalur</td><td>P1–P7 pada tabel 3.2, ditambah 7 kasus batas pada tabel 3.3.</td></tr>
         <tr><td>Kasus nilai batas</td><td>7 kasus, semua lulus</td><td>Tabel 3.3, termasuk laju tepat 100% dan tepat 120%.</td></tr>
     </tbody>
 </table>
