@@ -35,7 +35,8 @@ for dirpath, dirnames, filenames in os.walk("."):
         if os.path.abspath(path) == os.path.abspath(POLA):
             continue
         ext = os.path.splitext(name)[1].lower()
-        if ext not in TEKS and name not in TEKS:
+        # berkas tanpa ekstensi (mis. transkrip "sesichat") tetap diproses
+        if ext and ext not in TEKS and name not in TEKS:
             continue
         try:
             data = open(path, "rb").read()
