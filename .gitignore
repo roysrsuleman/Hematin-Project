@@ -31,3 +31,4 @@ __pycache__/
 /.tools/docx-cek-*.pdf
 /.tools/pratinjau-*/
 /sesichat_uas
+/.tools/_pola.txt
