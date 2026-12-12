@@ -723,3 +723,40 @@ periode belum dimulai.
 #### 11.6 Yang belum dikerjakan
 
 - Dua fitur pengembangan bagian 6 dan fitur "Reset data demo" (bagian 5) tidak dikerjakan.
+
+### 12. Pembersihan riwayat git (12 Desember 2026)
+
+Bagian ini mencatat pekerjaan pembersihan kredensial pada riwayat repositori. Tidak ada aturan
+permainan pada bagian 1–10 yang berubah.
+
+#### 12.1 Masalah
+
+Sandi FTP/panel, `APP_KEY`, token pemasang (`hmt-…`), dan token nama berkas pemasang (`init-…`)
+pernah ikut ter-commit, yaitu pada `.tools/samarkan-uas.py` (commit `477ba5f`) dan pada transkrip
+`SESI CHAT LLM/sesichat` serta `SESI CHAT LLM/sesichat_uts` versi lama. Berkas transkrip tetap
+memuat nilai asli karena isinya merekam perintah penyamaran itu sendiri.
+
+#### 12.2 Cara dibersihkan
+
+- `.tools/bersihkan-tree.py` mengganti pola kredensial pada semua berkas teks. Pola **tidak**
+  ditulis di skrip, melainkan dibaca dari `.tools/_pola.txt` yang di-gitignore dan sudah dihapus.
+- Skrip itu dipakai dua kali: untuk merapikan berkas kerja (`init-…` di transkrip UTS), lalu sebagai
+  `git filter-branch --tree-filter` atas seluruh commit `main`.
+- Pemeriksaan: keempat pola dicari dengan `git grep` pada setiap commit (`git rev-list main`).
+
+#### 12.3 Hasil
+
+- Seluruh 17 commit di `main` bersih: 0 kemunculan keempat pola.
+- Isi berkas pada `HEAD` tetap sama dengan kondisi kerja sebelum penulisan ulang; hanya teks
+  kredensial yang berubah.
+- Force push dilakukan dengan `--force-with-lease`: `main` berpindah dari `bcabcf2` ke `77eaf62`.
+  **Semua hash commit berubah**, jadi tautan commit lama di catatan/laporan tidak berlaku lagi.
+- Berkas cadangan (`cadangan-riwayat-lama`, `refs/original`, dan bundle lokal) sudah dihapus.
+
+#### 12.4 Batasan yang perlu diingat
+
+Commit lama masih dapat dibuka lewat URL SHA langsung (mis. `bcabcf2`, `477ba5f`) karena GitHub
+menyimpan objek tak terjangkau untuk sementara. Karena itu **sandi FTP/panel tetap harus diganti**
+di InfinityFree; bila perlu benar-benar hilang, minta GitHub Support membersihkan *cached views*
+commit tersebut. Setiap ekspor transkrip baru harus disamarkan dulu dengan
+`python .tools/samarkan-uas.py <masukan> "SESI CHAT LLM/<nama>"` sebelum di-commit.
