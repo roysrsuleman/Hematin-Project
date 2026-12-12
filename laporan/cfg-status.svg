@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1045" viewBox="0 0 1120 1045" font-family="'Segoe UI', Arial, sans-serif">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6b63"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1120" height="1045" fill="#ffffff"/>
+<polyline points="408,100 785,100" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="748" y="92" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
+<polyline points="700,100 700,600" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<circle cx="700" cy="100" r="3.4" fill="#5b6b63"/>
+<polyline points="408,225 700,225" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<circle cx="700" cy="225" r="3.4" fill="#5b6b63"/>
+<text x="520" y="217" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
+<polyline points="408,600 700,600" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<text x="520" y="592" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
+<polyline points="300,138 300,187" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="166.5" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
+<polyline points="300,263 300,312" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="291.5" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
+<polyline points="300,388 300,437" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="416.5" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
+<polyline points="300,513 300,562" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="541.5" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
+<polyline points="300,638 300,687" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="666.5" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
+<polyline points="300,763 300,812" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="312" y="790" font-size="12.5" text-anchor="start" fill="#46544d" font-weight="700">F</text>
+<polyline points="192,350 140,350 140,391" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="176" y="342" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
+<polyline points="192,475 140,475 140,434" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="176" y="467" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
+<polyline points="52,412 28,412 28,945" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<polyline points="408,725 785,725" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="640" y="717" font-size="12.5" text-anchor="middle" fill="#46544d" font-weight="700">T</text>
+<polyline points="975,725 1040,725" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<circle cx="1040" cy="725" r="3.4" fill="#5b6b63"/>
+<polyline points="975,100 1040,100 1040,945" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<polyline points="300,881 300,945" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<circle cx="300" cy="945" r="3.4" fill="#5b6b63"/>
+<polyline points="28,945 1040,945" fill="none" stroke="#5b6b63" stroke-width="1.6"/>
+<polyline points="534,945 534,968" fill="none" stroke="#5b6b63" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polygon points="300,62 408,100 300,138 192,100" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="105" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N1</tspan>  allowance ≤ 0</text>
+<polygon points="300,187 408,225 300,263 192,225" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="230" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N3</tspan>  remaining &lt; 0</text>
+<polygon points="300,312 408,350 300,388 192,350" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="355" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N4</tspan>  elapsedDays = 0</text>
+<polygon points="300,437 408,475 300,513 192,475" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="480" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N6</tspan>  spent = 0</text>
+<polygon points="300,562 408,600 300,638 192,600" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="605" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N7</tspan>  pace &gt; 1.2</text>
+<polygon points="300,687 408,725 300,763 192,725" fill="#eaf3ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="730" font-size="14.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N8</tspan>  pace ≥ 1.0</text>
+<rect x="785.0" y="77.0" width="190" height="46" rx="9" fill="#fdecea" stroke="#b42318" stroke-width="1.8"/>
+<text x="880" y="105" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N2</tspan>  return 'boros'</text>
+<rect x="51.0" y="391.0" width="178" height="42" rx="9" fill="#e8f5ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="140" y="417" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N5</tspan>  return 'aman'</text>
+<rect x="785.0" y="702.0" width="190" height="46" rx="9" fill="#fdf3e7" stroke="#b54708" stroke-width="1.8"/>
+<text x="880" y="730" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N9</tspan>  return 'waspada'</text>
+<rect x="192.5" y="812.0" width="215" height="46" rx="9" fill="#e8f5ee" stroke="#0f6b46" stroke-width="1.8"/>
+<text x="300" y="840" font-size="14" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N10</tspan>  return 'aman'</text>
+<rect x="472" y="968" width="124" height="44" rx="22" fill="#f1f3f2" stroke="#6b7a72" stroke-width="1.8"/>
+<text x="534" y="995" font-size="13.5" text-anchor="middle" fill="#16211c"><tspan font-weight="700">N11</tspan>  keluar</text>
+<text x="24" y="1032" font-size="12" fill="#6b7a72">T = kondisi benar, F = kondisi salah. Simpul keputusan N1, N3, N4, N6 memakai operator || sehingga cabang benar masing-masing menjadi simpul terpisah.</text>
+</svg>

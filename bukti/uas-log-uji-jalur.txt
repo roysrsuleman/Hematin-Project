@@ -1,0 +1,20 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\PeriodSummaryStatusTest[39m
+  [32;1m✓[39;22m[90m [39m[90mp1 allowance zero returns boros[39m[90m                                                                             [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mp2 minus remaining returns boros[39m
+  [32;1m✓[39;22m[90m [39m[90mp3 period not started returns aman[39m
+  [32;1m✓[39;22m[90m [39m[90mp4 no spending returns aman[39m
+  [32;1m✓[39;22m[90m [39m[90mp5 pace above 120 percent returns boros[39m
+  [32;1m✓[39;22m[90m [39m[90mp6 pace between 100 and 120 percent returns waspada[39m
+  [32;1m✓[39;22m[90m [39m[90mp7 pace below 100 percent returns aman[39m
+  [32;1m✓[39;22m[90m [39m[90mpace exactly 120 percent returns waspada[39m
+  [32;1m✓[39;22m[90m [39m[90mpace one rupiah above 120 percent returns boros[39m
+  [32;1m✓[39;22m[90m [39m[90mpace exactly 100 percent returns waspada[39m
+  [32;1m✓[39;22m[90m [39m[90mpace one rupiah below 100 percent returns aman[39m
+  [32;1m✓[39;22m[90m [39m[90mremaining exactly zero falls through to the pace check[39m
+  [32;1m✓[39;22m[90m [39m[90mlast day with zero remaining reports waspada[39m
+  [32;1m✓[39;22m[90m [39m[90mstatus uses pace even when allowance equals spending[39m
+
+  [90mTests:[39m    [32;1m14 passed[39;22m[90m (56 assertions)[39m
+  [90mDuration:[39m [39m0.15s[39m
+

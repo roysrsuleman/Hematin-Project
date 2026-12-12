@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan UAS — Pengujian White-Box HEMATIN</title>
+<style>
+    @page { size: A4; margin: 18mm 16mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; color: #16211c;
+        font: 10.5pt/1.55 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+    h1 { font-size: 19pt; line-height: 1.25; margin: 0 0 4px; }
+    h2 {
+        font-size: 12.5pt; margin: 22px 0 8px; padding-bottom: 5px;
+        border-bottom: 1.5px solid #0f6b46;
+        page-break-after: avoid; break-after: avoid;
+    }
+    h3 {
+        font-size: 10.8pt; margin: 14px 0 5px;
+        page-break-after: avoid; break-after: avoid;
+    }
+    p { margin: 0 0 9px; }
+    ul, ol { margin: 0 0 9px; padding-left: 20px; }
+    li { margin-bottom: 3px; }
+    .kicker { font-size: 8.5pt; letter-spacing: .12em; text-transform: uppercase; color: #0f6b46; font-weight: 700; }
+    .sub { color: #4c5a53; margin-bottom: 14px; }
+    table {
+        width: 100%; border-collapse: collapse; font-size: 9pt; margin: 6px 0 12px;
+        page-break-inside: avoid; break-inside: avoid;
+    }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th, td { border: .8px solid #b9c6bf; padding: 4px 6px; vertical-align: top; text-align: left; }
+    th { background: #eaf3ee; font-weight: 700; }
+    tbody tr:nth-child(even) td { background: #f7faf8; }
+    code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; }
+    pre {
+        font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; line-height: 1.45;
+        background: #f4f7f5; border-left: 3px solid #0f6b46; padding: 8px 11px; margin: 6px 0 12px;
+        white-space: pre-wrap; page-break-inside: avoid; break-inside: avoid;
+    }
+    .lulus { color: #0a6b3d; font-weight: 700; white-space: nowrap; }
+    .note {
+        background: #f4f7f5; border-left: 3px solid #0f6b46;
+        padding: 8px 11px; margin: 6px 0 12px; font-size: 9.3pt;
+        page-break-inside: avoid; break-inside: avoid;
+    }
+    figure { margin: 0 0 12px; page-break-inside: avoid; break-inside: avoid; }
+    figure img { display: block; margin: 0 auto; border: .8px solid #b9c6bf; }
+    .cfg img { width: 74%; border: none; }
+    .kartu img { width: 52%; }
+    figcaption { font-size: 8.8pt; color: #4c5a53; margin-top: 5px; }
+    .identitas td:first-child { width: 32%; font-weight: 600; background: #f7faf8; }
+    .tim { font-size: 8.8pt; color: #4c5a53; margin-bottom: 14px; }
+    .page-break { page-break-before: always; break-before: page; }
+    .blok table, table.boleh-pecah { page-break-inside: auto; break-inside: auto; }
+    a { color: #0f5c3f; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<p class="kicker">Laporan Ujian Akhir Semester — Pengujian Perangkat Lunak</p>
+<h1>Pengujian White-Box Fungsi Penentu Status pada Aplikasi HEMATIN</h1>
+<p class="sub">Metode <em>basis path testing</em> pada fungsi <code>App\Support\PeriodSummary::status()</code></p>
+
+<h2>1. Identitas, aplikasi, dan fungsi</h2>
+<table class="identitas">
+    <tbody>
+        <tr><td>Nama</td><td>Roys R. Suleman</td></tr>
+        <tr><td>NIM</td><td>531424006</td></tr>
+        <tr><td>Kelas</td><td>A — Sistem Informasi</td></tr>
+        <tr><td>Nama aplikasi</td><td>HEMATIN — pencatat pengeluaran anak kos dan perkiraan kapan uang habis</td></tr>
+        <tr><td>Repositori GitHub</td><td><a href="https://github.com/roysrsuleman/Hematin-Project.git">https://github.com/roysrsuleman/Hematin-Project.git</a></td></tr>
+        <tr><td>Aplikasi berjalan</td><td><a href="https://hematin.gt.tc">https://hematin.gt.tc</a></td></tr>
+        <tr><td>Tanggal pengujian</td><td>12 Desember 2026</td></tr>
+    </tbody>
+</table>
+
+<p>HEMATIN mencatat pengeluaran harian mahasiswa dan menampilkan dua kartu ringkasan,
+<strong>Minggu ini</strong> dan <strong>Bulan ini</strong>. Tiap kartu memuat sisa uang, progress
+pemakaian jatah, rata-rata harian, perkiraan total, jatah aman per hari, perkiraan tanggal uang
+habis, serta satu <em>badge</em> status: <strong>Aman</strong>, <strong>Waspada</strong>, atau
+<strong>Boros</strong>. Badge itulah yang dipakai pengguna untuk memutuskan apakah pengeluaran
+berikutnya perlu ditahan, sehingga kesalahan penilaian status langsung mengubah keputusan harian.</p>
+
+<p class="tim">Lingkungan eksekusi: Windows 11 · PHP 8.5.10 · Laravel 12.76.0 · PHPUnit (melalui
+<code>php artisan test</code>) · basis data SQLite · Google Chrome 160 · lebar jendela 1440 × 1200 piksel.</p>
+
+<h3>1.1 Fungsi yang diuji</h3>
+<table>
+    <thead><tr><th style="width:28%">Hal</th><th>Keterangan</th></tr></thead>
+    <tbody>
+        <tr><td>Nama fungsi</td><td><code>PeriodSummary::status(): string</code></td></tr>
+        <tr><td>Letak kode</td><td><code>app/Support/PeriodSummary.php</code>, baris 121–140 (20 baris)</td></tr>
+        <tr><td>Dipanggil dari</td><td><code>resources/views/partials/summary-card.blade.php</code> (badge, warna kartu, pesan status) melalui <code>statusLabel()</code> dan <code>statusMessage()</code></td></tr>
+        <tr><td>Masukan</td><td>Properti objek: <code>allowance</code> (jatah periode), <code>spent</code> (pengeluaran periode), <code>start</code>, <code>end</code>, <code>today</code> — nilai turunan <code>remaining()</code>, <code>elapsedDays()</code>, <code>totalDays()</code>, dan <code>pace()</code> dihitung di dalam kelas yang sama</td></tr>
+        <tr><td>Keluaran</td><td>Satu dari tiga string: <code>'aman'</code>, <code>'waspada'</code>, <code>'boros'</code></td></tr>
+        <tr><td>Alasan pemilihan</td><td>Menentukan keputusan yang terlihat pengguna, memiliki enam simpul keputusan biner (empat di antaranya memakai <code>||</code> sehingga bercabang dua kali), dan dipakai kedua kartu ringkasan</td></tr>
+    </tbody>
+</table>
+
+<pre>public function status(): string
+{
+    if ($this-&gt;allowance &lt;= 0 || $this-&gt;remaining() &lt; 0) {
+        return 'boros';
+    }
+
+    if ($this-&gt;elapsedDays() === 0 || $this-&gt;spent === 0) {
+        return 'aman';
+    }
+
+    if ($this-&gt;pace() &gt; 1.2) {
+        return 'boros';
+    }
+
+    if ($this-&gt;pace() &gt;= 1.0) {
+        return 'waspada';
+    }
+
+    return 'aman';
+}</pre>
+
+<h3>1.2 Perilaku yang diharapkan</h3>
+<p>Aturan status tercatat pada <code>README.md</code> baris 43–48 dan menjadi dasar penentuan hasil
+yang diharapkan. Laju ideal adalah jatah yang seharusnya sudah terpakai sampai hari ini bila
+pengeluaran dibagi rata sepanjang periode.</p>
+
+<div class="note">
+    <strong>laju ideal</strong> = jatah × hari berjalan ÷ jumlah hari periode<br>
+    <strong>laju (pace)</strong> = pengeluaran periode ÷ laju ideal &nbsp;(bernilai 0 bila laju ideal ≤ 0)
+</div>
+
+<table>
+    <thead><tr><th style="width:16%">Status</th><th style="width:44%">Aturan</th><th>Arti bagi pengguna</th></tr></thead>
+    <tbody>
+        <tr><td>Aman</td><td>Laju ≤ 100% laju ideal, atau belum ada hari berjalan, atau belum ada pengeluaran.</td><td>Pengeluaran masih sesuai jalur.</td></tr>
+        <tr><td>Waspada</td><td>Laju 100%–120% laju ideal.</td><td>Sedikit di atas batas aman; kurangi jajan beberapa hari ke depan.</td></tr>
+        <tr><td>Boros</td><td>Jatah ≤ 0, atau sisa uang minus, atau laju &gt; 120% laju ideal.</td><td>Jatah sudah terlewati, atau dengan pola ini uang habis sebelum periode selesai.</td></tr>
+    </tbody>
+</table>
+
+<h2>2. Graf alur kontrol dan kompleksitas</h2>
+
+<h3>2.1 Graf alur kontrol (CFG) bernomor</h3>
+<p>Graf disusun langsung dari kode pada bagian 1.1. Setiap kondisi yang dihubungkan operator
+<code>||</code> dipecah menjadi dua simpul keputusan agar cabang benar masing-masing dapat dirujuk.
+Simpul yang memuat <code>return</code> digambar terpisah (N2, N5, N9, N10) karena eksekusi berhenti
+di situ.</p>
+
+<figure class="cfg">
+    <img src="cfg-status.svg" alt="CFG fungsi PeriodSummary::status dengan sebelas simpul bernomor">
+    <figcaption>Gambar 1. CFG <code>PeriodSummary::status()</code>. T = kondisi benar, F = kondisi
+    salah. N1–N8 adalah simpul keputusan, N2/N5/N9/N10 adalah simpul hasil (<code>return</code>),
+    dan N11 adalah simpul keluar.</figcaption>
+</figure>
+
+<h3>2.2 Daftar simpul</h3>
+<table>
+    <thead><tr><th style="width:8%">Simpul</th><th style="width:40%">Isi</th><th style="width:10%">Baris</th><th>Keterangan</th></tr></thead>
+    <tbody>
+        <tr><td>N1</td><td><code>allowance &lt;= 0</code></td><td>123</td><td>Keputusan 1 (bagian kiri <code>||</code>)</td></tr>
+        <tr><td>N2</td><td><code>return 'boros'</code></td><td>124, 132</td><td>Hasil boros dari N1, N3, atau N7</td></tr>
+        <tr><td>N3</td><td><code>remaining() &lt; 0</code></td><td>123</td><td>Keputusan 2 (bagian kanan <code>||</code>)</td></tr>
+        <tr><td>N4</td><td><code>elapsedDays() === 0</code></td><td>127</td><td>Keputusan 3</td></tr>
+        <tr><td>N5</td><td><code>return 'aman'</code></td><td>128, 139</td><td>Hasil aman dari N4 atau N6</td></tr>
+        <tr><td>N6</td><td><code>spent === 0</code></td><td>127</td><td>Keputusan 4 (bagian kanan <code>||</code>)</td></tr>
+        <tr><td>N7</td><td><code>pace() &gt; 1.2</code></td><td>131</td><td>Keputusan 5</td></tr>
+        <tr><td>N8</td><td><code>pace() &gt;= 1.0</code></td><td>135</td><td>Keputusan 6</td></tr>
+        <tr><td>N9</td><td><code>return 'waspada'</code></td><td>136</td><td>Hasil waspada dari N8</td></tr>
+        <tr><td>N10</td><td><code>return 'aman'</code></td><td>139</td><td>Jalur lolos semua pemeriksaan</td></tr>
+        <tr><td>N11</td><td>keluar fungsi</td><td>140</td><td>Semua <code>return</code> berakhir di sini</td></tr>
+    </tbody>
+</table>
+
+<h3>2.3 Kompleksitas siklomatik</h3>
+<pre>N = 11 simpul   (6 keputusan + 3 simpul hasil + 1 hasil akhir + 1 keluar)
+E = 16 sisi     (12 sisi keluar dari 6 keputusan + 4 sisi menuju N11)
+
+V(G) = E − N + 2 = 16 − 11 + 2 = 7
+Periksa silang: V(G) = P + 1 = 6 + 1 = 7</pre>
+
+<p>Jadi ada <strong>tujuh jalur independen</strong> yang harus diuji. Tabel sisi berikut dipakai
+sekaligus sebagai kendali cakupan: sebuah jalur dianggap menambah cakupan hanya bila melewati sisi
+yang belum pernah dilalui jalur sebelumnya.</p>
+
+<table class="boleh-pecah">
+    <thead><tr><th style="width:8%">Sisi</th><th style="width:22%">Dari → ke</th><th style="width:12%">Label</th><th style="width:26%">Pemicu di kode</th><th>Dilalui jalur</th></tr></thead>
+    <tbody>
+        <tr><td>E1</td><td>N1 → N2</td><td>T</td><td>jatah ≤ 0</td><td>P1</td></tr>
+        <tr><td>E2</td><td>N1 → N3</td><td>F</td><td>jatah &gt; 0</td><td>P2–P7</td></tr>
+        <tr><td>E3</td><td>N3 → N2</td><td>T</td><td>sisa minus</td><td>P2</td></tr>
+        <tr><td>E4</td><td>N3 → N4</td><td>F</td><td>sisa ≥ 0</td><td>P3–P7</td></tr>
+        <tr><td>E5</td><td>N4 → N5</td><td>T</td><td>belum ada hari berjalan</td><td>P3</td></tr>
+        <tr><td>E6</td><td>N4 → N6</td><td>F</td><td>hari berjalan &gt; 0</td><td>P4–P7</td></tr>
+        <tr><td>E7</td><td>N6 → N5</td><td>T</td><td>belum ada pengeluaran</td><td>P4</td></tr>
+        <tr><td>E8</td><td>N6 → N7</td><td>F</td><td>ada pengeluaran</td><td>P5–P7</td></tr>
+        <tr><td>E9</td><td>N7 → N2</td><td>T</td><td>laju &gt; 120%</td><td>P5</td></tr>
+        <tr><td>E10</td><td>N7 → N8</td><td>F</td><td>laju ≤ 120%</td><td>P6–P7</td></tr>
+        <tr><td>E11</td><td>N8 → N9</td><td>T</td><td>laju ≥ 100%</td><td>P6</td></tr>
+        <tr><td>E12</td><td>N8 → N10</td><td>F</td><td>laju &lt; 100%</td><td>P7</td></tr>
+        <tr><td>E13</td><td>N2 → N11</td><td>—</td><td>kembali dari hasil boros</td><td>P1, P2, P5</td></tr>
+        <tr><td>E14</td><td>N5 → N11</td><td>—</td><td>kembali dari hasil aman</td><td>P3, P4</td></tr>
+        <tr><td>E15</td><td>N9 → N11</td><td>—</td><td>kembali dari hasil waspada</td><td>P6</td></tr>
+        <tr><td>E16</td><td>N10 → N11</td><td>—</td><td>kembali dari hasil aman akhir</td><td>P7</td></tr>
+    </tbody>
+</table>
+
+<h3>2.4 Tujuh jalur independen</h3>
+<p>Setiap jalur menambahkan minimal satu sisi yang belum tercakup jalur sebelumnya, sesuai urutan
+pemilihan pada <em>basis path testing</em>.</p>
+<table>
+    <thead><tr><th style="width:7%">Jalur</th><th style="width:32%">Urutan simpul</th><th style="width:14%">Sisi baru</th><th>Kondisi yang dijalankan</th></tr></thead>
+    <tbody>
+        <tr><td>P1</td><td>N1 → N2 → N11</td><td>E1, E13</td><td>Jatah nol.</td></tr>
+        <tr><td>P2</td><td>N1 → N3 → N2 → N11</td><td>E3</td><td>Jatah positif, sisa uang minus.</td></tr>
+        <tr><td>P3</td><td>N1 → N3 → N4 → N5 → N11</td><td>E5, E14</td><td>Periode belum dimulai, belum ada hari berjalan.</td></tr>
+        <tr><td>P4</td><td>N1 → N3 → N4 → N6 → N5 → N11</td><td>E7</td><td>Periode berjalan, belum ada pengeluaran.</td></tr>
+        <tr><td>P5</td><td>N1 → N3 → N4 → N6 → N7 → N2 → N11</td><td>E9</td><td>Laju &gt; 120% tetapi sisa masih positif.</td></tr>
+        <tr><td>P6</td><td>N1 → N3 → N4 → N6 → N7 → N8 → N9 → N11</td><td>E11, E15</td><td>Laju 100%–120%.</td></tr>
+        <tr><td>P7</td><td>N1 → N3 → N4 → N6 → N7 → N8 → N10 → N11</td><td>E12, E16</td><td>Laju &lt; 100%.</td></tr>
+    </tbody>
+</table>
+
+<div class="note">
+    <strong>Mengapa P2 dan P5 harus dibedakan.</strong> Keduanya menghasilkan <code>'boros'</code>,
+    tetapi P2 keluar lebih awal di N3 sehingga laju tidak pernah diperiksa, sedangkan P5 baru
+    menghasilkan boros di N7. Pemilihan datanya pun berbeda: P2 memakai pengeluaran yang melebihi
+    jatah (sisa minus), P5 memakai pengeluaran yang masih di bawah jatah tetapi lajunya terlalu cepat.
+    Hal yang sama berlaku untuk P4 dan P7: keduanya <code>'aman'</code>, tetapi P4 berhenti di N6
+    (belum ada pengeluaran) sedangkan P7 lolos sampai N10.
+</div>
+
+<h2>3. Jalur dan hasil uji</h2>
+
+<h3>3.1 Cara eksekusi</h3>
+<p>Ketujuh jalur dijalankan lewat pengujian unit pada salinan proyek, dengan berkas
+<code>tests/Unit/PeriodSummaryStatusTest.php</code>. Objek <code>PeriodSummary</code> dibangun
+langsung dengan tanggal tetap agar hasil dapat diulang kapan pun:</p>
+
+<pre>periode      : 7 – 13 Desember 2026 (Senin–Minggu)
+hari ini     : 10 Desember 2026
+totalDays    : 7
+elapsedDays  : 4
+laju ideal   : jatah × 4 ÷ 7        (jatah Rp350.000 → Rp200.000)
+
+perintah     : php artisan test --filter=PeriodSummaryStatusTest
+hasil        : 14 passed (56 assertions), 0 gagal
+log lengkap  : bukti/uas-log-uji-jalur.txt</pre>
+
+<p>Mesin PHP pada lingkungan ini tidak memasang pengukur cakupan (<em>xdebug</em>/<em>pcov</em>),
+sehingga cabang yang dilewati dibuktikan dengan tiga cara yang saling menguatkan:</p>
+<ol>
+    <li>setiap uji memeriksa nilai tiap predikat (<code>allowance</code>, <code>remaining()</code>,
+        <code>elapsedDays()</code>, <code>spent</code>, <code>pace()</code>) sehingga kombinasi
+        benar/salah pada N1–N8 dapat dibaca langsung;</li>
+    <li>dua jalur <code>'boros'</code> menghasilkan pesan berbeda
+        (<code>statusMessage()</code> memeriksa <code>remaining() &lt; 0</code>), yang menandai apakah
+        eksekusi berhenti di N3 atau di N7;</li>
+    <li>badge pada antarmuka diperiksa lewat tangkapan layar (bagian 3.4).</li>
+</ol>
+
+<h3>3.2 Hasil uji tujuh jalur</h3>
+<p>Hasil yang diharapkan sudah ditetapkan dari aturan pada bagian 1.2 sebelum eksekusi.</p>
+
+<div class="blok">
+<table>
+    <thead>
+        <tr>
+            <th style="width:6%">No</th>
+            <th style="width:8%">Jalur</th>
+            <th style="width:22%">Masukan</th>
+            <th style="width:24%">Hasil yang diharapkan</th>
+            <th style="width:26%">Hasil aktual</th>
+            <th style="width:8%">Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>1</td><td>P1</td>
+            <td>jatah Rp0, pengeluaran Rp0</td>
+            <td><code>boros</code>; sisa Rp0</td>
+            <td><code>boros</code>; sisa Rp0; laju 0,0 (tidak dihitung karena jatah tidak valid)</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+        <tr>
+            <td>2</td><td>P2</td>
+            <td>jatah Rp300.000, pengeluaran Rp320.000</td>
+            <td><code>boros</code> lewat “sisa minus”</td>
+            <td><code>boros</code>; sisa −Rp20.000; pesan “Jatah periode ini sudah terlewati…” (cabang N3, bukan N7)</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+        <tr>
+            <td>3</td><td>P3</td>
+            <td>jatah Rp300.000, pengeluaran Rp0, hari ini 6 Des (sebelum periode)</td>
+            <td><code>aman</code> karena belum ada hari berjalan</td>
+            <td><code>aman</code>; <code>elapsedDays()</code> = 0; sisa Rp300.000</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+        <tr>
+            <td>4</td><td>P4</td>
+            <td>jatah Rp300.000, pengeluaran Rp0, hari ini 10 Des</td>
+            <td><code>aman</code> karena belum ada pengeluaran</td>
+            <td><code>aman</code>; <code>elapsedDays()</code> = 4; <code>spent</code> = 0; laju 0,0</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+        <tr>
+            <td>5</td><td>P5</td>
+            <td>jatah Rp300.000, pengeluaran Rp210.000 (laju 122,5%, sisa Rp90.000)</td>
+            <td><code>boros</code> lewat laju &gt; 120%; sisa positif</td>
+            <td><code>boros</code>; sisa Rp90.000; pesan “Dengan pola ini, uang habis sebelum periode selesai.”</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+        <tr>
+            <td>6</td><td>P6</td>
+            <td>jatah Rp300.000, pengeluaran Rp200.000 (laju 116,7%)</td>
+            <td><code>waspada</code></td>
+            <td><code>waspada</code>; sisa Rp100.000</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+        <tr>
+            <td>7</td><td>P7</td>
+            <td>jatah Rp300.000, pengeluaran Rp150.000 (laju 87,5%)</td>
+            <td><code>aman</code></td>
+            <td><code>aman</code>; sisa Rp150.000; pesan “Pengeluaran masih sesuai jalur…”</td>
+            <td class="lulus">Lulus</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+<h3>3.3 Hasil uji tambahan pada nilai tepat di batas</h3>
+<p>Tujuh kasus tambahan memastikan ambang N7 (<code>&gt;</code>) dan N8 (<code>&gt;=</code>) tidak
+tertukar. Tanggal sama (hari ke-4 dari 7), jatah Rp350.000 sehingga laju ideal Rp200.000.</p>
+
+<table class="boleh-pecah">
+    <thead>
+        <tr><th style="width:6%">No</th><th style="width:28%">Masukan</th><th style="width:24%">Hasil yang diharapkan</th><th style="width:26%">Hasil aktual</th><th style="width:8%">Status</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>B1</td><td>Rp200.000 (laju tepat 100%)</td><td><code>waspada</code></td><td><code>waspada</code></td><td class="lulus">Lulus</td></tr>
+        <tr><td>B2</td><td>Rp199.999 (laju 99,9995%)</td><td><code>aman</code></td><td><code>aman</code></td><td class="lulus">Lulus</td></tr>
+        <tr><td>B3</td><td>Rp240.000 (laju tepat 120%)</td><td><code>waspada</code></td><td><code>waspada</code> (N7 memakai <code>&gt;</code>)</td><td class="lulus">Lulus</td></tr>
+        <tr><td>B4</td><td>Rp240.001 (laju 120,0005%)</td><td><code>boros</code></td><td><code>boros</code> lewat N7</td><td class="lulus">Lulus</td></tr>
+        <tr><td>B5</td><td>Rp350.000 = jatah (sisa Rp0)</td><td><code>boros</code> lewat laju, bukan “sisa minus”</td><td><code>boros</code>; sisa Rp0; pesan laju</td><td class="lulus">Lulus</td></tr>
+        <tr><td>B6</td><td>hari terakhir (13 Des), Rp350.000 = jatah</td><td><code>waspada</code> (boros hanya bila minus atau laju &gt; 120%)</td><td><code>waspada</code>; sisa Rp0 (pengamatan 2)</td><td class="lulus">Lulus</td></tr>
+        <tr><td>B7</td><td>hari ke-2 (8 Des), Rp350.000 = jatah</td><td><code>boros</code> lewat laju</td><td><code>boros</code>; pesan laju</td><td class="lulus">Lulus</td></tr>
+    </tbody>
+</table>
+
+<div class="page-break"></div>
+<h3>3.4 Bukti eksekusi pada antarmuka</h3>
+<p>Untuk jalur yang dapat dicapai pengguna, bukti diambil dari kartu ringkasan pada server lokal
+dengan data yang disiapkan khusus. Data disiapkan lewat basis data langsung, lalu halaman dimuat
+ulang tanpa mengubah kode aplikasi. Tanggal pengujian 12 Desember 2026, sehingga kartu mingguan
+berjalan pada hari ke-6 dari 7 dan kartu bulanan pada hari ke-12 dari 31.</p>
+
+<figure class="kartu">
+    <img src="../bukti/uas-p2-boros-sisa-minus.png" alt="Kartu mingguan berstatus Boros dengan sisa minus dua puluh ribu">
+    <figcaption>Gambar 2. Jalur P2 — jatah Rp350.000, pengeluaran minggu ini Rp370.000. Badge
+    <strong>Boros</strong>, sisa −Rp20.000, dan pesan “Jatah periode ini sudah terlewati…” yang hanya
+    keluar dari cabang N3.</figcaption>
+</figure>
+
+<figure class="kartu">
+    <img src="../bukti/uas-p4-aman-belum-ada-pengeluaran.png" alt="Kartu mingguan berstatus Aman tanpa pengeluaran">
+    <figcaption>Gambar 3. Jalur P4 — belum ada pengeluaran pada minggu berjalan. Badge
+    <strong>Aman</strong>, terpakai Rp0, laju 0%. Pembanding untuk P7 yang juga berstatus Aman.</figcaption>
+</figure>
+
+<figure class="kartu">
+    <img src="../bukti/uas-p5-boros-laju-bulanan.png" alt="Kartu bulanan berstatus Boros dengan sisa positif">
+    <figcaption>Gambar 4. Jalur P5 — kartu bulanan: jatah Rp1.200.000, terpakai Rp603.900, sisa masih
+    <strong>positif</strong> Rp596.100, tetapi laju 130% sehingga badge <strong>Boros</strong> dan
+    pesan memakai kalimat laju, bukan kalimat “sudah terlewati”. Inilah bukti P5 berbeda dari P2.</figcaption>
+</figure>
+
+<figure class="kartu">
+    <img src="../bukti/uas-p6-waspada.png" alt="Kartu mingguan berstatus Waspada">
+    <figcaption>Gambar 5. Jalur P6 — jatah Rp350.000, terpakai Rp330.000, laju 110%. Badge
+    <strong>Waspada</strong> dan sisa Rp20.000 sesuai rentang 100%–120%.</figcaption>
+</figure>
+
+<figure class="kartu">
+    <img src="../bukti/uas-p7-aman.png" alt="Kartu mingguan berstatus Aman dengan sisa seratus sepuluh ribu">
+    <figcaption>Gambar 6. Jalur P7 — jatah Rp350.000, terpakai Rp240.000, laju 80%. Badge
+    <strong>Aman</strong> dengan sisa Rp110.000.</figcaption>
+</figure>
+
+<table>
+    <thead><tr><th style="width:10%">Jalur</th><th style="width:14%">Bukti</th><th>Yang dibuktikan</th></tr></thead>
+    <tbody>
+        <tr><td>P2</td><td>Gambar 2</td><td>Sisa minus menghasilkan Boros dengan pesan “jatah sudah terlewati”, walaupun laju juga melebihi 120%.</td></tr>
+        <tr><td>P4</td><td>Gambar 3</td><td>Tanpa pengeluaran, kartu tetap Aman dan tidak dianggap Boros.</td></tr>
+        <tr><td>P5</td><td>Gambar 4</td><td>Sisa masih positif tetapi laju di atas 120% sudah cukup untuk status Boros, dengan pesan berbeda dari P2.</td></tr>
+        <tr><td>P6</td><td>Gambar 5</td><td>Laju 110% berada di rentang Waspada.</td></tr>
+        <tr><td>P7</td><td>Gambar 6</td><td>Laju 80% tetap Aman meski ada pengeluaran.</td></tr>
+    </tbody>
+</table>
+
+<h3>3.5 Jalur yang tidak dapat dijalankan lewat antarmuka</h3>
+<table>
+    <thead><tr><th style="width:8%">Jalur</th><th style="width:46%">Alasan berdasarkan kode</th><th>Cara pembuktian</th></tr></thead>
+    <tbody>
+        <tr>
+            <td>P1</td>
+            <td>Jatah tidak mungkin ≤ 0 dari antarmuka. Formulir pengaturan jatah dan validasi server
+                (<code>SettingController</code>, baris 17–18) menetapkan <code>min:10000</code>, dan
+                kartu selalu dibangun dari <code>Setting::current()</code>. Nilai 0 hanya bisa muncul
+                bila objek dibuat langsung.</td>
+            <td>Uji unit (baris 1 tabel 3.2)</td>
+        </tr>
+        <tr>
+            <td>P3</td>
+            <td><code>elapsedDays()</code> bernilai 0 hanya bila hari ini sebelum tanggal mulai.
+                <code>SpendingAnalyzer::summaries()</code> selalu memakai <code>today</code> sebagai
+                acuan dan membangun periode minggu/bulan yang memuat hari ini, sehingga keadaan itu
+                tidak pernah terjadi pada kartu yang ditampilkan.</td>
+            <td>Uji unit dengan tanggal tetap (baris 3 tabel 3.2)</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="note">
+    <strong>Batas pengujian pada tanggal ini.</strong> Jalur P5 tidak mungkin muncul pada kartu
+    <em>mingguan</em> saat pengujian, karena hari ke-6 dari 7 berarti sisa yang masih positif
+    membatasi laju maksimum pada 7 ÷ 6 = 116,7%, di bawah ambang 120%. Karena itu P5 dibuktikan pada
+    kartu <em>bulanan</em> (hari ke-12 dari 31), yang laju maksimumnya masih 258%. Dengan cara yang
+    sama, P3 hanya dapat dicapai dengan tanggal tetap pada uji unit. Kedua hal ini ditulis agar
+    cakupan yang dilaporkan tidak dilebih-lebihkan.
+</div>
+
+<h3>3.6 Cakupan</h3>
+<table>
+    <thead><tr><th style="width:30%">Ukuran</th><th style="width:22%">Hasil</th><th>Dasar</th></tr></thead>
+    <tbody>
+        <tr><td>Cakupan simpul</td><td>11 dari 11 (100%)</td><td>Ketujuh jalur melewati setiap simpul N1–N11 minimal sekali.</td></tr>
+        <tr><td>Cakupan sisi</td><td>16 dari 16 (100%)</td><td>Setiap sisi E1–E16 pada tabel 2.3 dilalui minimal satu jalur yang dieksekusi.</td></tr>
+        <tr><td>Cakupan jalur basis</td><td>7 dari 7 (100%)</td><td>Sama dengan V(G) hasil perhitungan bagian 2.3.</td></tr>
+        <tr><td>Kasus nilai batas</td><td>7 kasus, semua lulus</td><td>Tabel 3.3, termasuk laju tepat 100% dan tepat 120%.</td></tr>
+    </tbody>
+</table>
+
+<h2>4. Kesimpulan dan tindak lanjut</h2>
+
+<h3>4.1 Perilaku fungsi yang berhasil diperiksa</h3>
+<p>Dari 14 uji (7 jalur basis + 7 kasus batas, 56 asersi) seluruhnya lulus dan sesuai aturan pada
+bagian 1.2. Perilaku yang terverifikasi:</p>
+<ol>
+    <li>Jatah tidak valid (&lt; Rp1) atau sisa uang minus selalu menghasilkan <strong>Boros</strong>
+        lebih dulu, sebelum laju diperiksa (P1, P2).</li>
+    <li>Periode yang belum berjalan atau periode tanpa pengeluaran selalu <strong>Aman</strong>, tanpa
+        pembagian nol (P3, P4).</li>
+    <li>Ambang laju bekerja tepat pada batasnya: 100% dan 120% masih <strong>Waspada</strong>;
+        satu rupiah di atas 120% menjadi <strong>Boros</strong>; satu rupiah di bawah 100% tetap
+        <strong>Aman</strong> (B1–B4).</li>
+    <li>Status Boros punya dua sebab yang dapat dibedakan dari pesannya: sisa minus dan laju terlalu
+        cepat (P2 vs P5), sehingga pengguna menerima saran yang berbeda.</li>
+    <li>Nilai batas sisa uang tepat Rp0 tidak dianggap minus; status ditentukan oleh laju (B5, B6).</li>
+</ol>
+
+<h3>4.2 Cacat dan pengamatan</h3>
+<p><strong>Tidak ditemukan cacat</strong> pada fungsi <code>status()</code>: setiap jalur yang
+dijalankan menghasilkan nilai yang sama dengan aturan tertulis. Karena itu tidak ada perbaikan kode
+yang dilakukan, dan berkas aplikasi tidak berubah — satu-satunya berkas baru adalah berkas uji
+<code>tests/Unit/PeriodSummaryStatusTest.php</code>. Empat hal berikut dicatat sebagai pengamatan,
+bukan kegagalan, beserta alasannya:</p>
+
+<table class="boleh-pecah">
+    <thead><tr><th style="width:6%">No</th><th style="width:30%">Pengamatan</th><th style="width:34%">Sebab</th><th>Penilaian</th></tr></thead>
+    <tbody>
+        <tr>
+            <td>1</td>
+            <td>Pada laju tepat 100%, README dapat dibaca sebagai Aman (“≤ 100%”) sekaligus Waspada
+                (“100%–120%”).</td>
+            <td>Rentang pada dua baris README bertumpuk di satu titik; kode memilih
+                <strong>Waspada</strong> karena memakai <code>&gt;= 1.0</code>.</td>
+            <td>Bukan cacat kode. Perbaikan yang disarankan bersifat dokumentasi: tulis “Aman: laju
+                &lt; 100%” agar tidak ada titik yang masuk dua kelompok.</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>Sisa tepat Rp0 pada hari terakhir berstatus <strong>Waspada</strong> dengan pesan
+                “Sedikit di atas batas aman”, padahal uang sudah habis (B6).</td>
+            <td>Cabang Boros mensyaratkan sisa <em>minus</em> (<code>remaining() &lt; 0</code>) dan
+                laju 100% tidak melewati ambang 120%, sehingga eksekusi jatuh ke Waspada.</td>
+            <td>Sesuai aturan tertulis, jadi bukan pelanggaran. Tetapi kalimat saran menjadi kurang
+                tepat. Usulan lanjutan (belum dikerjakan karena mengubah aturan status): tambahkan
+                keadaan “habis” bila sisa 0 dan hari tersisa ≤ 1.</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td><code>daysLeft()</code> bernilai 1 ketika hari ini sudah melewati akhir periode,
+                padahal seharusnya 0.</td>
+            <td>Rumus <code>totalDays − elapsedDays + 1</code> dengan <code>elapsedDays</code> yang
+                dibatasi pada <code>totalDays</code>.</td>
+            <td>Tidak terjangkau dari antarmuka karena kartu selalu memakai periode berjalan, dan
+                tidak memengaruhi <code>status()</code>. Dicatat sebagai keterbatasan fungsi bantu.</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td><code>daysLeft()</code> bernilai 8 pada periode 7 hari yang belum dimulai.</td>
+            <td>Rumus yang sama menambahkan satu hari ketika <code>elapsedDays</code> = 0.</td>
+            <td>Sama seperti pengamatan 3: hanya dapat dicapai lewat objek buatan, tidak memengaruhi
+                badge status.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>4.3 Tindak lanjut</h3>
+<ul>
+    <li>Memperjelas kalimat README pada batas 100% agar tidak bertumpuk (pengamatan 1).</li>
+    <li>Mempertimbangkan keadaan “jatah habis” untuk sisa tepat Rp0 pada hari terakhir
+        (pengamatan 2) pada versi berikutnya, bersama penyesuaian uji jalurnya.</li>
+    <li>Memasang <em>xdebug</em> atau <em>pcov</em> pada lingkungan pengujian agar cakupan sisi dapat
+        dilaporkan langsung oleh alat, bukan dihitung dari daftar jalur.</li>
+    <li>Menambahkan uji serupa untuk <code>runOutDate()</code> dan <code>runOutCaption()</code> yang
+        memakai <code>daysLeft()</code>, karena pengamatan 3 dan 4 menyentuh fungsi tersebut.</li>
+</ul>
+
+<h2>Lampiran — sesi chat LLM</h2>
+<p>Pengembangan dan pengujian aplikasi dibantu LLM. Transkrip sesi disimpan pada repositori dan sudah
+disamarkan: kata sandi FTP, kunci aplikasi (<code>APP_KEY</code>), serta token pemasangan diganti
+menjadi <code>***</code>.</p>
+<ul>
+    <li>Arsip sesi pengembangan aplikasi (bagian 1):
+        <a href="https://github.com/roysrsuleman/Hematin-Project/blob/main/SESI%20CHAT%20LLM/sesichat">SESI CHAT LLM/sesichat</a></li>
+    <li>Arsip sesi pengembangan aplikasi (bagian 2):
+        <a href="https://github.com/roysrsuleman/Hematin-Project/blob/main/SESI%20CHAT%20LLM/sesi_chat01">SESI CHAT LLM/sesi_chat01</a></li>
+    <li>Arsip sesi pengujian UTS:
+        <a href="https://github.com/roysrsuleman/Hematin-Project/blob/main/SESI%20CHAT%20LLM/sesichat_uts">SESI CHAT LLM/sesichat_uts</a></li>
+    <li>Arsip sesi pengujian UAS (pengujian white-box dan penyusunan laporan ini):
+        <a href="https://github.com/roysrsuleman/Hematin-Project/blob/main/SESI%20CHAT%20LLM/sesichat_uas">SESI CHAT LLM/sesichat_uas</a></li>
+</ul>
+<p>Berkas transkrip berukuran besar sehingga dilampirkan sebagai tautan langsung sesuai petunjuk
+tugas. Salinan tersamarkan dari sesi UAS disimpan pada repositori yang sama dengan nama
+<code>SESI CHAT LLM/sesichat_uas</code>.</p>
+
+</body>
+</html>

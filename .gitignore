@@ -27,3 +27,7 @@ Thumbs.db
 /.tools/pratinjau
 /.tools/pratinjau-ui
 __pycache__/
+/.tools/database.backup.sqlite
+/.tools/docx-cek-*.pdf
+/.tools/pratinjau-*/
+/sesichat_uas

@@ -656,3 +656,62 @@ rencana pada bagian 1–9 tidak berubah.
 4. **Laporan UAS** (`PDF` + `DOCX`) belum dibuat; struktur 4 bagian ada di bagian 7. Skrip
    `buat-docx.py` bisa disalin/diadaptasi sebagai kerangka.
 5. Fitur opsional "Reset data demo" (bagian 5) belum dibuat.
+
+### 11. Status pengerjaan — UAS white-box (12 Desember 2026)
+
+Bagian ini hanya mencatat apa yang sudah dikerjakan. Aturan dan rencana pada bagian 1–9 tetap
+berlaku, kecuali tiga keputusan di 11.1 yang mengubah cakupan.
+
+#### 11.1 Keputusan wawancara 12 Des 2026
+
+| Topik | Keputusan |
+| --- | --- |
+| Tautan aplikasi di laporan UAS | `https://hematin.gt.tc` (kode v2 sudah live di domain ini; `hematinv2.gt.tc` tidak dibuat) |
+| Cakupan UAS | **Hanya uji white-box + laporan.** Dua fitur pengembangan pada bagian 6 (filter riwayat, halaman perbandingan) **tidak** dikerjakan |
+| Bila ditemukan cacat | Perbaiki bila terbukti. Hasil pengujian: tidak ada cacat yang terbukti, jadi kode aplikasi tidak diubah |
+
+#### 11.2 Yang sudah dikerjakan
+
+- **Unit test jalur** `tests/Unit/PeriodSummaryStatusTest.php`: 14 uji (P1–P7 + 7 kasus tepat di batas),
+  56 asersi, semuanya lulus. Log eksekusi: `bukti/uas-log-uji-jalur.txt`.
+- **CFG bernomor** untuk `PeriodSummary::status()`: 11 simpul, 16 sisi, `V(G) = 16 − 11 + 2 = 7`
+  (`P + 1 = 7`). Diagram dibuat oleh `.tools/buat-cfg.py` → `laporan/cfg-status.svg`, lalu
+  `node .tools/cfg-png.mjs` → `laporan/cfg-status.png` untuk DOCX.
+- **Bukti antarmuka** (data disiapkan `.tools/uas-siapkan-data.php`, dipotret `.tools/tangkap-uas.mjs`):
+  `bukti/uas-p2-boros-sisa-minus.png`, `bukti/uas-p4-aman-belum-ada-pengeluaran.png`,
+  `bukti/uas-p5-boros-laju-bulanan.png`, `bukti/uas-p6-waspada.png`, `bukti/uas-p7-aman.png`.
+- **Laporan UAS**: `laporan/laporan-uas.html` (sumber A4) → `laporan/Laporan-UAS-HEMATIN.pdf`
+  (11 halaman) dan `laporan/Laporan-UAS-HEMATIN-final.docx` (11 halaman, 7 tabel, 6 gambar,
+  hyperlink aktif). DOCX dibangun `.tools/buat-docx-uas.py` yang menggabungkan `buat-docx.py`
+  dengan isi `uas-docx-body.py`.
+- Perintah ulang: `python .tools/buat-cfg.py` → `node .tools/cfg-png.mjs` →
+  `node .tools/cetak-laporan.mjs laporan/laporan-uas.html laporan/Laporan-UAS-HEMATIN.pdf` →
+  `python .tools/buat-docx-uas.py` → `powershell -File .tools/cek-docx-uas.ps1`.
+
+#### 11.3 Hasil pengujian dan pengamatan
+
+Ketujuh jalur menghasilkan status sesuai aturan (Aman/Waspada/Boros), termasuk nilai batas laju
+tepat 100% dan tepat 120% yang tetap Waspada. **Tidak ditemukan cacat**, sehingga tidak ada
+perbaikan kode; satu-satunya berkas baru adalah berkas uji. Empat pengamatan dicatat di laporan
+bagian 4.2 (bukan cacat): README tumpang tindih di tepat 100%, sisa Rp0 pada hari terakhir berstatus
+Waspada, `daysLeft()` bernilai 1 saat hari melewati akhir periode, dan `daysLeft()` bernilai 8 saat
+periode belum dimulai.
+
+#### 11.4 Catatan teknis yang perlu diingat
+
+- PHP di mesin ini tidak memasang **xdebug/pcov**, jadi cakupan sisi dihitung dari jalur yang
+  dieksekusi (16 dari 16 sisi) dan cabang dibuktikan lewat nilai predikat, perbedaan pesan
+  `statusMessage()`, serta badge pada tangkapan layar.
+- Pada 12 Des kartu mingguan berada di hari ke-6 dari 7, sehingga jalur P5 (laju > 120% dengan sisa
+  positif) mustahil muncul di kartu mingguan (maksimum 116,7%); P5 dibuktikan pada kartu bulanan.
+  P1 dan P3 hanya dapat dicapai lewat objek buatan (lihat laporan bagian 3.5).
+- Data uji lokal diubah lewat PDO lalu dipulihkan dari `.tools/database.backup.sqlite`; data
+  produksi tidak disentuh.
+
+#### 11.5 Yang belum dikerjakan
+
+1. Transkrip sesi UAS: ekspor sesi chat ini ke `SESI CHAT LLM/sesichat_uas`, samarkan kredensial
+   menjadi `***`, unggah ke GitHub — lampiran laporan sudah menunjuk ke berkas tersebut.
+2. **Commit** hasil UAS (berkas uji, bukti, laporan) dan commit desain `a5ab842`; keduanya belum
+   di-push.
+3. Dua fitur pengembangan bagian 6 dan fitur "Reset data demo" (bagian 5) tidak dikerjakan.
